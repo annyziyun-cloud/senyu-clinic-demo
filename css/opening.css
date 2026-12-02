@@ -40,7 +40,7 @@ body {
 /* 右側直列選單定位（對齊 Clinic 正下方） */
 .opening-menu {
   position: absolute;
-  right: 6.5%;
+  right: 3.5%;
   top: 41%;
   z-index: 2;
   display: flex;
