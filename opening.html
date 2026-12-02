@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clinic - Start Screen</title>
+  <link rel="stylesheet" href="css/opening.css">
+</head>
+<body>
+  <main class="opening-stage">
+    <!-- 全版面開場底圖 -->
+    <img
+      src="assets/images/bg-opening.png"
+      alt="Cozy Cottage Clinic Background"
+      class="opening-bg"
+      onerror="this.style.display='none'"
+    >
+
+    <!-- 右側直列選單區（對應設計稿右側留白位置） -->
+    <nav class="opening-menu" aria-label="Main Menu">
+      <button type="button" class="menu-img-btn" data-menu="START" aria-label="Start Game">
+        <img
+          src="assets/images/btn-start.png"
+          alt="START"
+          onerror="handleBtnFallback(this, 'START')"
+        >
+      </button>
+
+      <button type="button" class="menu-img-btn" data-menu="SETTINGS" aria-label="Settings">
+        <img
+          src="assets/images/btn-settings.png"
+          alt="SETTINGS"
+          onerror="handleBtnFallback(this, 'SETTINGS')"
+        >
+      </button>
+
+      <button type="button" class="menu-img-btn" data-menu="SAVES" aria-label="Saves">
+        <img
+          src="assets/images/btn-saves.png"
+          alt="SAVES"
+          onerror="handleBtnFallback(this, 'SAVES')"
+        >
+      </button>
+
+      <button type="button" class="menu-img-btn" data-menu="QUIT" aria-label="Quit">
+        <img
+          src="assets/images/btn-quit.png"
+          alt="QUIT"
+          onerror="handleBtnFallback(this, 'QUIT')"
+        >
+      </button>
+    </nav>
+  </main>
+
+  <script>
+    // 尚未放入 PNG 圖檔時，自動顯示文字備援按鈕方便測試放大效果
+    function handleBtnFallback(imgEl, label) {
+      const btn = imgEl.parentElement;
+      imgEl.remove();
+      const span = document.createElement('span');
+      span.className = 'menu-fallback-text';
+      span.textContent = label;
+      btn.appendChild(span);
+    }
+  </script>
+</body>
+</html>
