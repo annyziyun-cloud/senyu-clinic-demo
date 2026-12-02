@@ -37,24 +37,23 @@ body {
   z-index: 1;
 }
 
-/* 右側直列選單定位（對齊 Clinic 下方區域，並預留放大空間） */
+/* 右側直列選單定位（對齊 Clinic 正下方） */
 .opening-menu {
   position: absolute;
-  right: 7%;
-  top: 34%;
+  right: 9.5%;
+  top: 43%;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0px;
+  gap: 8px;
 }
 
 /* 透明底圖片按鈕本體 */
 .menu-img-btn {
   background: transparent;
   border: none;
-  padding: 0;
-  margin-top: -18px;
+  padding: 2px 8px;
   cursor: pointer;
   outline: none;
   display: inline-flex;
@@ -64,14 +63,10 @@ body {
   will-change: transform;
 }
 
-.menu-img-btn:first-child {
-  margin-top: 0;
-}
-
-/* 最快放大解法：大幅拉高按鈕圖片尺寸，抵銷透明畫布留白 */
+/* 放大按鈕圖片尺寸，讓手繪選項字體清晰醒目 */
 .menu-img-btn img {
   display: block;
-  height: clamp(150px, 24vh, 260px);
+  height: clamp(64px, 10.5vh, 110px);
   width: auto;
   pointer-events: none;
   user-select: none;
@@ -80,8 +75,8 @@ body {
 /* 滑鼠移上去時：平滑放大並帶柔和暖光陰影 */
 .menu-img-btn:hover,
 .menu-img-btn:focus-visible {
-  transform: scale(1.1);
-  filter: drop-shadow(0 8px 14px rgba(92, 68, 44, 0.35));
+  transform: scale(1.12);
+  filter: drop-shadow(0 6px 12px rgba(92, 68, 44, 0.32));
 }
 
 /* 點擊瞬間微縮回饋 */
@@ -91,7 +86,7 @@ body {
 
 /* 文字備援樣式 */
 .menu-fallback-text {
-  font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+  font-size: clamp(1.35rem, 2.6vw, 2rem);
   font-weight: 800;
   letter-spacing: 0.08em;
   color: #fffdf8;
@@ -106,11 +101,7 @@ body {
 @media (max-width: 768px) {
   .opening-menu {
     right: 50%;
-    top: 42%;
+    top: 52%;
     transform: translateX(50%);
-  }
-
-  .menu-img-btn img {
-    height: clamp(110px, 16vh, 170px);
   }
 }
