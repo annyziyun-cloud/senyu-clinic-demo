@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="css/opening.css">
 </head>
 <body>
+  <div id="pageVeil" class="page-transition-veil" aria-hidden="true"></div>
+
   <main class="opening-stage">
     <img
       src="assets/images/bg-saves.png"
@@ -14,7 +16,26 @@
       class="opening-bg"
       onerror="this.style.display='none'"
     >
-    <a href="opening.html" class="bgm-toggle-btn" style="text-decoration:none;">← Back</a>
+    <button type="button" id="backBtn" class="bgm-toggle-btn">← Back</button>
   </main>
+
+  <script>
+    const pageVeil = document.getElementById('pageVeil');
+    const backBtn = document.getElementById('backBtn');
+
+    window.addEventListener('DOMContentLoaded', () => {
+      requestAnimationFrame(() => {
+        pageVeil.classList.add('is-revealed');
+      });
+    });
+
+    backBtn.addEventListener('click', () => {
+      pageVeil.classList.remove('is-revealed');
+      pageVeil.classList.add('is-leaving');
+      setTimeout(() => {
+        window.location.href = 'opening.html';
+      }, 460);
+    });
+  </script>
 </body>
 </html>
