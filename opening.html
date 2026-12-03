@@ -16,7 +16,19 @@
       onerror="this.style.display='none'"
     >
 
-    <!-- 右側直列選單區（對應設計稿右側留白位置） -->
+    <!-- 右上角輕巧背景音樂開關 -->
+    <button
+      type="button"
+      id="bgmToggleBtn"
+      class="bgm-toggle-btn"
+      aria-label="Toggle Background Music"
+      aria-pressed="false"
+    >
+      <span class="bgm-icon" id="bgmIcon">♪</span>
+      <span class="bgm-label" id="bgmLabel">BGM: ON</span>
+    </button>
+
+    <!-- 右側直列選單區 -->
     <nav class="opening-menu" aria-label="Main Menu">
       <button type="button" class="menu-img-btn" data-menu="START" aria-label="Start Game">
         <img
@@ -52,8 +64,74 @@
     </nav>
   </main>
 
+  <!-- 開場背景音樂播放器（自動循環） -->
+  <audio id="openingBgm" src="assets/audio/bgm-opening.mp3" loop preload="auto"></audio>
+
   <script>
-    // 尚未放入 PNG 圖檔時，自動顯示文字備援按鈕方便測試放大效果
+    const BGM_VOLUME = 0.35; // 預設音量（0.0 ~ 1.0）
+    const bgmAudio = document.getElementById('openingBgm');
+    const bgmBtn = document.getElementById('bgmToggleBtn');
+    const bgmIcon = document.getElementById('bgmIcon');
+    const bgmLabel = document.getElementById('bgmLabel');
+
+    let isMuted = false;
+    bgmAudio.volume = BGM_VOLUME;
+
+    function updateBgmUi(playing) {
+      if (isMuted) {
+        bgmBtn.setAttribute('aria-pressed', 'true');
+        bgmIcon.textContent = '×';
+        bgmLabel.textContent = 'BGM: OFF';
+        bgmBtn.classList.add('is-muted');
+      } else {
+        bgmBtn.setAttribute('aria-pressed', 'false');
+        bgmIcon.textContent = '♪';
+        bgmLabel.textContent = playing ? 'BGM: ON' : 'BGM: TAP';
+        bgmBtn.classList.remove('is-muted');
+      }
+    }
+
+    async function playBgm() {
+      if (isMuted) return;
+      try {
+        bgmAudio.volume = BGM_VOLUME;
+        await bgmAudio.play();
+        updateBgmUi(true);
+      } catch (err) {
+        // 瀏覽器阻擋無互動自動播放時，等待玩家第一次點擊畫面再啟動
+        updateBgmUi(false);
+      }
+    }
+
+    // 進入畫面先嘗試自動播放
+    window.addEventListener('DOMContentLoaded', () => {
+      playBgm();
+    });
+
+    // 玩家第一次點擊畫面任意處時自動解鎖播放
+    function unlockBgmOnFirstInteraction() {
+      if (!isMuted && bgmAudio.paused) {
+        playBgm();
+      }
+      document.removeEventListener('pointerdown', unlockBgmOnFirstInteraction);
+      document.removeEventListener('keydown', unlockBgmOnFirstInteraction);
+    }
+    document.addEventListener('pointerdown', unlockBgmOnFirstInteraction);
+    document.addEventListener('keydown', unlockBgmOnFirstInteraction);
+
+    // 右上角開關按鈕切換靜音／播放
+    bgmBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      isMuted = !isMuted;
+      if (isMuted) {
+        bgmAudio.pause();
+        updateBgmUi(false);
+      } else {
+        playBgm();
+      }
+    });
+
+    // 尚未放入 PNG 圖檔時，自動顯示文字備援按鈕
     function handleBtnFallback(imgEl, label) {
       const btn = imgEl.parentElement;
       imgEl.remove();
