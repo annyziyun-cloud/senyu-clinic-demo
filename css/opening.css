@@ -1,13 +1,26 @@
 :root {
+  /* 四狀態自訂游標 */
   --cursor-default: url("../assets/images/cursor-default.png") 4 4, auto;
   --cursor-pointer: url("../assets/images/cursor-pointer.png") 4 4, pointer;
   --cursor-wait: url("../assets/images/cursor-wait.png") 16 16, wait;
   --cursor-grabbing: url("../assets/images/cursor-grabbing.png") 16 16, grabbing;
 
+  /* 暖木與米紙色票 */
   --bg-cream: #ebe3d5;
   --ink-brown: #4f3d2f;
+  --ink-modal: #4a3728;
   --border-wood: #7d5f47;
   --card-paper: #faf4e6;
+  --btn-confirm-bg: #e6c7b2;
+  --btn-confirm-hover: #dcb59b;
+  --btn-cancel-bg: #e3ecd8;
+  --btn-cancel-hover: #d3e2c3;
+  --btn-cancel-ink: #3f4f36;
+
+  /* 轉場與彈窗動畫節奏 */
+  --transition-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --veil-duration: 0.48s;
+  --modal-duration: 0.28s;
 }
 
 *,
@@ -111,7 +124,7 @@ body.is-dragging *,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
+  transition: transform 0.22s var(--transition-ease), filter 0.22s ease;
   will-change: transform;
 }
 
@@ -197,7 +210,7 @@ body.is-dragging *,
 }
 
 /* =========================================
-   5. QUIT 置中確認小視窗
+   5. QUIT 置中確認小視窗與柔和縮放過渡
    ========================================= */
 .quit-modal-backdrop {
   position: fixed;
@@ -209,10 +222,16 @@ body.is-dragging *,
   padding: 20px;
   background: rgba(58, 43, 31, 0.38);
   backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 0.26s ease;
 }
 
 .quit-modal-backdrop[hidden] {
   display: none;
+}
+
+.quit-modal-backdrop.is-open {
+  opacity: 1;
 }
 
 .quit-modal-card {
@@ -221,9 +240,15 @@ body.is-dragging *,
   border-radius: 22px;
   border: 2px solid var(--border-wood);
   background: var(--card-paper);
-  color: #4a3728;
+  color: var(--ink-modal);
   text-align: center;
   box-shadow: 0 14px 32px rgba(58, 43, 31, 0.25);
+  transform: translateY(10px) scale(0.95);
+  transition: transform var(--modal-duration) var(--transition-ease);
+}
+
+.quit-modal-backdrop.is-open .quit-modal-card {
+  transform: translateY(0) scale(1);
 }
 
 .quit-modal-text {
@@ -260,27 +285,27 @@ body.is-dragging *,
 }
 
 .quit-btn-confirm {
-  background: #e6c7b2;
-  color: #4a3728;
+  background: var(--btn-confirm-bg);
+  color: var(--ink-modal);
 }
 
 .quit-btn-confirm:hover,
 .quit-btn-confirm:focus-visible {
-  background: #dcb59b;
+  background: var(--btn-confirm-hover);
 }
 
 .quit-btn-cancel {
-  background: #e3ecd8;
-  color: #3f4f36;
+  background: var(--btn-cancel-bg);
+  color: var(--btn-cancel-ink);
 }
 
 .quit-btn-cancel:hover,
 .quit-btn-cancel:focus-visible {
-  background: #d3e2c3;
+  background: var(--btn-cancel-hover);
 }
 
 /* =========================================
-   5.5 頁面暖米色淡入淡出轉場遮罩
+   6. 頁面暖米色淡入淡出轉場遮罩
    ========================================= */
 .page-transition-veil {
   position: fixed;
@@ -289,41 +314,20 @@ body.is-dragging *,
   background: radial-gradient(circle at 50% 45%, #f9f3e6 0%, #eadec8 100%);
   opacity: 1;
   pointer-events: none;
-  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity var(--veil-duration) var(--transition-ease);
 }
 
-/* 頁面載入完成後，遮罩淡出揭開畫面 */
 .page-transition-veil.is-revealed {
   opacity: 0;
 }
 
-/* 準備跳轉離開時，遮罩柔和覆蓋並攔截重複點擊 */
 .page-transition-veil.is-leaving {
   opacity: 1;
   pointer-events: auto;
 }
 
-/* QUIT 彈窗出現與關閉的柔和縮放過渡 */
-.quit-modal-backdrop {
-  opacity: 0;
-  transition: opacity 0.26s ease;
-}
-
-.quit-modal-backdrop.is-open {
-  opacity: 1;
-}
-
-.quit-modal-card {
-  transform: translateY(10px) scale(0.95);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.quit-modal-backdrop.is-open .quit-modal-card {
-  transform: translateY(0) scale(1);
-}
-
 /* =========================================
-   6. 響應式適配（窄螢幕／行動裝置）
+   7. 響應式適配與減少動態偏好
    ========================================= */
 @media (max-width: 768px) {
   .opening-menu {
@@ -342,5 +346,16 @@ body.is-dragging *,
 
   .menu-img-btn img {
     height: clamp(75px, 11vh, 115px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-img-btn,
+  .bgm-toggle-btn,
+  .quit-modal-backdrop,
+  .quit-modal-card,
+  .quit-btn,
+  .page-transition-veil {
+    transition-duration: 0.01ms !important;
   }
 }
