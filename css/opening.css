@@ -280,6 +280,49 @@ body.is-dragging *,
 }
 
 /* =========================================
+   5.5 頁面暖米色淡入淡出轉場遮罩
+   ========================================= */
+.page-transition-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: radial-gradient(circle at 50% 45%, #f9f3e6 0%, #eadec8 100%);
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 頁面載入完成後，遮罩淡出揭開畫面 */
+.page-transition-veil.is-revealed {
+  opacity: 0;
+}
+
+/* 準備跳轉離開時，遮罩柔和覆蓋並攔截重複點擊 */
+.page-transition-veil.is-leaving {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* QUIT 彈窗出現與關閉的柔和縮放過渡 */
+.quit-modal-backdrop {
+  opacity: 0;
+  transition: opacity 0.26s ease;
+}
+
+.quit-modal-backdrop.is-open {
+  opacity: 1;
+}
+
+.quit-modal-card {
+  transform: translateY(10px) scale(0.95);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.quit-modal-backdrop.is-open .quit-modal-card {
+  transform: translateY(0) scale(1);
+}
+
+/* =========================================
    6. 響應式適配（窄螢幕／行動裝置）
    ========================================= */
 @media (max-width: 768px) {
