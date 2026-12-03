@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Clinic - Start</title>
+  <title>Senyu ENT Clinic - Story Intro</title>
   <link rel="stylesheet" href="css/opening.css">
 </head>
 <body>
@@ -12,30 +12,66 @@
   <main class="opening-stage">
     <img
       src="assets/images/bg-opening-story.png"
-      alt="opening-story"
+      alt="Senyu ENT Clinic story intro background"
       class="opening-bg"
       onerror="this.style.display='none'"
     >
-    <button type="button" id="backBtn" class="bgm-toggle-btn">← Back</button>
+
+    <button
+      type="button"
+      id="backBtn"
+      class="bgm-toggle-btn"
+      aria-label="Back to Start Screen"
+    >
+      ← Back
+    </button>
   </main>
 
   <script>
+    const TRANSITION_MS = 460;
+
     const pageVeil = document.getElementById('pageVeil');
     const backBtn = document.getElementById('backBtn');
+    let isLeaving = false;
 
-    window.addEventListener('DOMContentLoaded', () => {
+    function revealPage() {
+      isLeaving = false;
+      backBtn.disabled = false;
       requestAnimationFrame(() => {
+        pageVeil.classList.remove('is-leaving');
         pageVeil.classList.add('is-revealed');
       });
+    }
+
+    window.addEventListener('DOMContentLoaded', revealPage);
+
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) {
+        revealPage();
+      }
     });
 
     backBtn.addEventListener('click', () => {
+      if (isLeaving) return;
+      isLeaving = true;
+      backBtn.disabled = true;
+
       pageVeil.classList.remove('is-revealed');
       pageVeil.classList.add('is-leaving');
+
       setTimeout(() => {
         window.location.href = 'opening.html';
-      }, 460);
+      }, TRANSITION_MS);
     });
+
+    window.setCursorState = function (state) {
+      document.body.classList.remove('is-loading', 'is-dragging');
+      if (state === 'loading') {
+        document.body.classList.add('is-loading');
+      } else if (state === 'dragging') {
+        document.body.classList.add('is-dragging');
+      }
+    };
   </script>
 </body>
 </html>
