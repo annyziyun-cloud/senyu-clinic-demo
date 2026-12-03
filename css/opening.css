@@ -103,6 +103,50 @@ body {
      0    4px 8px rgba(91, 70, 54, 0.35);
 }
 
+/* 右上角輕巧背景音樂開關 */
+.bgm-toggle-btn {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(91, 70, 54, 0.35);
+  background: rgba(250, 245, 234, 0.85);
+  color: #4f3d2f;
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 3px 10px rgba(91, 70, 54, 0.14);
+  transition: transform 0.18s ease, background-color 0.18s ease, opacity 0.18s ease;
+}
+
+.bgm-toggle-btn:hover,
+.bgm-toggle-btn:focus-visible {
+  transform: scale(1.06);
+  background: rgba(255, 252, 245, 0.96);
+}
+
+.bgm-toggle-btn:active {
+  transform: scale(0.98);
+}
+
+.bgm-toggle-btn.is-muted {
+  opacity: 0.72;
+  background: rgba(235, 227, 213, 0.85);
+}
+
+.bgm-icon {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
 @media (max-width: 768px) {
   .opening-menu {
     right: 50%;
