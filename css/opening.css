@@ -181,6 +181,87 @@ body.is-dragging *,
   line-height: 1;
 }
 
+/* QUIT 置中確認小視窗 */
+.quit-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(58, 43, 31, 0.38);
+  backdrop-filter: blur(3px);
+}
+
+.quit-modal-backdrop[hidden] {
+  display: none;
+}
+
+.quit-modal-card {
+  width: min(90vw, 420px);
+  padding: 28px 26px 24px;
+  border-radius: 22px;
+  border: 2px solid #7d5f47;
+  background: #faf4e6;
+  color: #4a3728;
+  text-align: center;
+  box-shadow: 0 14px 32px rgba(58, 43, 31, 0.25);
+}
+
+.quit-modal-text {
+  font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.5;
+  margin-bottom: 22px;
+}
+
+.quit-modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+
+.quit-btn {
+  min-width: 112px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1.5px solid #7d5f47;
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  transition: transform 0.16s ease, background-color 0.16s ease;
+}
+
+.quit-btn:hover,
+.quit-btn:focus-visible {
+  transform: scale(1.05);
+}
+
+.quit-btn:active {
+  transform: scale(0.97);
+}
+
+.quit-btn-confirm {
+  background: #e6c7b2;
+  color: #4a3728;
+}
+
+.quit-btn-confirm:hover,
+.quit-btn-confirm:focus-visible {
+  background: #dcb59b;
+}
+
+.quit-btn-cancel {
+  background: #e3ecd8;
+  color: #3f4f36;
+}
+
+.quit-btn-cancel:hover,
+.quit-btn-cancel:focus-visible {
+  background: #d3e2c3;
+}
+
 @media (max-width: 768px) {
   .opening-menu {
     right: 50%;
