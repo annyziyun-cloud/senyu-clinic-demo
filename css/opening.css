@@ -11,6 +11,34 @@ body {
   overflow: hidden;
   background-color: #ebe3d5;
   font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  /* 1. 一般預設游標（依需求微調熱點座標，例如 4 4 或 16 16） */
+  cursor: url("../assets/images/cursor-default.png") 4 4, auto;
+}
+
+/* 2. 懸停／可點擊狀態游標 */
+button,
+a,
+[role="button"],
+.menu-img-btn,
+.bgm-toggle-btn,
+.is-clickable {
+  cursor: url("../assets/images/cursor-pointer.png") 4 4, pointer;
+}
+
+/* 3. 載入中狀態游標（最高優先級，避免被按鈕或子元素蓋掉） */
+body.is-loading,
+body.is-loading *,
+.is-loading,
+.is-loading * {
+  cursor: url("../assets/images/cursor-wait.png") 16 16, wait !important;
+}
+
+/* 4. 拖曳中狀態游標 */
+body.is-dragging,
+body.is-dragging *,
+.is-dragging,
+.is-dragging * {
+  cursor: url("../assets/images/cursor-grabbing.png") 16 16, grabbing !important;
 }
 
 /* 16:9 沉浸式全螢幕舞台 */
