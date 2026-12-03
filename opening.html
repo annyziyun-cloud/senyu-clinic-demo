@@ -98,17 +98,14 @@
         await bgmAudio.play();
         updateBgmUi(true);
       } catch (err) {
-        // 瀏覽器阻擋無互動自動播放時，等待玩家第一次點擊畫面再啟動
         updateBgmUi(false);
       }
     }
 
-    // 進入畫面先嘗試自動播放
     window.addEventListener('DOMContentLoaded', () => {
       playBgm();
     });
 
-    // 玩家第一次點擊畫面任意處時自動解鎖播放
     function unlockBgmOnFirstInteraction() {
       if (!isMuted && bgmAudio.paused) {
         playBgm();
@@ -119,7 +116,6 @@
     document.addEventListener('pointerdown', unlockBgmOnFirstInteraction);
     document.addEventListener('keydown', unlockBgmOnFirstInteraction);
 
-    // 右上角開關按鈕切換靜音／播放
     bgmBtn.addEventListener('click', (event) => {
       event.stopPropagation();
       isMuted = !isMuted;
@@ -130,6 +126,16 @@
         playBgm();
       }
     });
+
+    // 提供外部或後續頁面呼叫的游標狀態切換小工具
+    window.setCursorState = function (state) {
+      document.body.classList.remove('is-loading', 'is-dragging');
+      if (state === 'loading') {
+        document.body.classList.add('is-loading');
+      } else if (state === 'dragging') {
+        document.body.classList.add('is-dragging');
+      }
+    };
 
     // 尚未放入 PNG 圖檔時，自動顯示文字備援按鈕
     function handleBtnFallback(imgEl, label) {
