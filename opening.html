@@ -66,26 +66,20 @@
       </button>
     </nav>
 
-    <!-- QUIT 置中確認小視窗 -->
+    <!-- 置中確認小視窗（共用支援 START 與 QUIT） -->
     <div
-      id="quitModalBackdrop"
+      id="confirmModalBackdrop"
       class="quit-modal-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="quitModalTitle"
+      aria-labelledby="confirmModalTitle"
       hidden
     >
       <div class="quit-modal-card">
-        <p id="quitModalTitle" class="quit-modal-text">
-          Sure you want to quit?
-        </p>
+        <p id="confirmModalTitle" class="quit-modal-text"></p>
         <div class="quit-modal-actions">
-          <button type="button" id="confirmQuitBtn" class="quit-btn quit-btn-confirm">
-            Yes, Quit
-          </button>
-          <button type="button" id="cancelQuitBtn" class="quit-btn quit-btn-cancel">
-            Stay
-          </button>
+          <button type="button" id="confirmActionBtn" class="quit-btn quit-btn-confirm"></button>
+          <button type="button" id="cancelModalBtn" class="quit-btn quit-btn-cancel"></button>
         </div>
       </div>
     </div>
@@ -96,7 +90,7 @@
 
   <script>
     const BGM_VOLUME = 0.35;
-    const TRANSITION_MS = 460; // 轉場淡出時間（毫秒），與 CSS 0.48s 搭配
+    const TRANSITION_MS = 460;
 
     const pageVeil = document.getElementById('pageVeil');
     const bgmAudio = document.getElementById('openingBgm');
@@ -106,9 +100,11 @@
 
     let isMuted = false;
     let isNavigating = false;
+    let pendingModalAction = null; // 'START' | 'QUIT' | null
+    let modalCloseTimer = null;
+
     bgmAudio.volume = BGM_VOLUME;
 
-    // 進場淡入掀開畫面（含瀏覽器上一頁返回時的復原）
     function revealPage() {
       isNavigating = false;
       requestAnimationFrame(() => {
@@ -128,7 +124,6 @@
       }
     });
 
-    // 平滑淡出後再跳轉頁面（並讓音樂稍微柔和漸弱）
     function navigateWithFade(targetUrl) {
       if (isNavigating || !targetUrl) return;
       isNavigating = true;
@@ -136,7 +131,6 @@
       pageVeil.classList.remove('is-revealed');
       pageVeil.classList.add('is-leaving');
 
-      // 音樂柔和漸弱
       if (!bgmAudio.paused) {
         const startVol = bgmAudio.volume;
         const step = startVol / 10;
@@ -201,60 +195,99 @@
       }
     });
 
-    // QUIT 確認視窗控制（搭配柔和淡入縮放）
-    const quitModalBackdrop = document.getElementById('quitModalBackdrop');
-    const confirmQuitBtn = document.getElementById('confirmQuitBtn');
-    const cancelQuitBtn = document.getElementById('cancelQuitBtn');
+    // 共用確認視窗設定
+    const modalConfig = {
+      START: {
+        message: 'Ready to start a new game?',
+        confirmLabel: 'Yes, Start',
+        cancelLabel: 'Not Yet',
+        onConfirm: () => {
+          navigateWithFade('new.html');
+        }
+      },
+      QUIT: {
+        message: 'Leaving so soon? Sure you want to quit?',
+        confirmLabel: 'Yes, Quit',
+        cancelLabel: 'Stay',
+        onConfirm: () => {
+          pageVeil.classList.remove('is-revealed');
+          pageVeil.classList.add('is-leaving');
 
-    function openQuitModal() {
-      quitModalBackdrop.hidden = false;
+          setTimeout(() => {
+            window.close();
+            document.body.innerHTML = `
+              <main style="width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;background:#ebe3d5;color:#4f3d2f;font-family:'Trebuchet MS','Segoe UI',sans-serif;text-align:center;padding:24px;">
+                <div>
+                  <p style="font-size:1.3rem;font-weight:700;margin-bottom:14px;">See you next time at the clinic.</p>
+                  <a href="opening.html" style="display:inline-block;padding:8px 18px;border-radius:999px;background:#faf5ea;color:#4f3d2f;text-decoration:none;border:1.5px solid rgba(91,70,54,0.35);font-weight:700;">Back to Title</a>
+                </div>
+              </main>
+            `;
+          }, TRANSITION_MS);
+        }
+      }
+    };
+
+    const confirmModalBackdrop = document.getElementById('confirmModalBackdrop');
+    const confirmModalTitle = document.getElementById('confirmModalTitle');
+    const confirmActionBtn = document.getElementById('confirmActionBtn');
+    const cancelModalBtn = document.getElementById('cancelModalBtn');
+
+    function openConfirmModal(actionType) {
+      const config = modalConfig[actionType];
+      if (!config) return;
+
+      if (modalCloseTimer) {
+        clearTimeout(modalCloseTimer);
+        modalCloseTimer = null;
+      }
+
+      pendingModalAction = actionType;
+      confirmModalTitle.textContent = config.message;
+      confirmActionBtn.textContent = config.confirmLabel;
+      cancelModalBtn.textContent = config.cancelLabel;
+
+      confirmModalBackdrop.hidden = false;
       requestAnimationFrame(() => {
-        quitModalBackdrop.classList.add('is-open');
+        confirmModalBackdrop.classList.add('is-open');
       });
-      cancelQuitBtn.focus();
+      cancelModalBtn.focus();
     }
 
-    function closeQuitModal() {
-      quitModalBackdrop.classList.remove('is-open');
-      setTimeout(() => {
-        quitModalBackdrop.hidden = true;
+    function closeConfirmModal() {
+      confirmModalBackdrop.classList.remove('is-open');
+      pendingModalAction = null;
+      modalCloseTimer = setTimeout(() => {
+        confirmModalBackdrop.hidden = true;
+        modalCloseTimer = null;
       }, 260);
     }
 
-    confirmQuitBtn.addEventListener('click', () => {
-      pageVeil.classList.remove('is-revealed');
-      pageVeil.classList.add('is-leaving');
-
-      setTimeout(() => {
-        window.close();
-        document.body.innerHTML = `
-          <main style="width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;background:#ebe3d5;color:#4f3d2f;font-family:'Trebuchet MS','Segoe UI',sans-serif;text-align:center;padding:24px;">
-            <div>
-              <p style="font-size:1.3rem;font-weight:700;margin-bottom:14px;">See you next time at the clinic.</p>
-              <a href="opening.html" style="display:inline-block;padding:8px 18px;border-radius:999px;background:#faf5ea;color:#4f3d2f;text-decoration:none;border:1.5px solid rgba(91,70,54,0.35);font-weight:700;">Back to Title</a>
-            </div>
-          </main>
-        `;
-      }, TRANSITION_MS);
+    confirmActionBtn.addEventListener('click', () => {
+      const actionType = pendingModalAction;
+      const config = actionType ? modalConfig[actionType] : null;
+      closeConfirmModal();
+      if (config && typeof config.onConfirm === 'function') {
+        config.onConfirm();
+      }
     });
 
-    cancelQuitBtn.addEventListener('click', closeQuitModal);
+    cancelModalBtn.addEventListener('click', closeConfirmModal);
 
-    quitModalBackdrop.addEventListener('click', (event) => {
-      if (event.target === quitModalBackdrop) {
-        closeQuitModal();
+    confirmModalBackdrop.addEventListener('click', (event) => {
+      if (event.target === confirmModalBackdrop) {
+        closeConfirmModal();
       }
     });
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !quitModalBackdrop.hidden) {
-        closeQuitModal();
+      if (event.key === 'Escape' && !confirmModalBackdrop.hidden) {
+        closeConfirmModal();
       }
     });
 
-    // 選單按鈕跳轉邏輯
-    const menuRoutes = {
-      START: 'new.html',
+    // 選單按鈕邏輯
+    const directRoutes = {
       SETTINGS: 'setting.html',
       SAVES: 'save.html'
     };
@@ -262,11 +295,11 @@
     document.querySelectorAll('.menu-img-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const action = btn.dataset.menu;
-        if (action === 'QUIT') {
-          openQuitModal();
+        if (action === 'START' || action === 'QUIT') {
+          openConfirmModal(action);
           return;
         }
-        const targetUrl = menuRoutes[action];
+        const targetUrl = directRoutes[action];
         if (targetUrl) {
           navigateWithFade(targetUrl);
         }
