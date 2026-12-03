@@ -7,6 +7,9 @@
   <link rel="stylesheet" href="css/opening.css">
 </head>
 <body>
+  <!-- 暖米色淡入淡出轉場遮罩 -->
+  <div id="pageVeil" class="page-transition-veil" aria-hidden="true"></div>
+
   <main class="opening-stage">
     <!-- 全版面開場底圖 -->
     <img
@@ -74,7 +77,7 @@
     >
       <div class="quit-modal-card">
         <p id="quitModalTitle" class="quit-modal-text">
-          Sure you want to quit?
+          Leaving so soon? Sure you want to quit?
         </p>
         <div class="quit-modal-actions">
           <button type="button" id="confirmQuitBtn" class="quit-btn quit-btn-confirm">
@@ -92,14 +95,65 @@
   <audio id="openingBgm" src="assets/audio/bgm-opening.mp3" loop preload="auto"></audio>
 
   <script>
-    const BGM_VOLUME = 0.35; // 預設音量（0.0 ~ 1.0）
+    const BGM_VOLUME = 0.35;
+    const TRANSITION_MS = 460; // 轉場淡出時間（毫秒），與 CSS 0.48s 搭配
+
+    const pageVeil = document.getElementById('pageVeil');
     const bgmAudio = document.getElementById('openingBgm');
     const bgmBtn = document.getElementById('bgmToggleBtn');
     const bgmIcon = document.getElementById('bgmIcon');
     const bgmLabel = document.getElementById('bgmLabel');
 
     let isMuted = false;
+    let isNavigating = false;
     bgmAudio.volume = BGM_VOLUME;
+
+    // 進場淡入掀開畫面（含瀏覽器上一頁返回時的復原）
+    function revealPage() {
+      isNavigating = false;
+      requestAnimationFrame(() => {
+        pageVeil.classList.remove('is-leaving');
+        pageVeil.classList.add('is-revealed');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      revealPage();
+      playBgm();
+    });
+
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) {
+        revealPage();
+      }
+    });
+
+    // 平滑淡出後再跳轉頁面（並讓音樂稍微柔和漸弱）
+    function navigateWithFade(targetUrl) {
+      if (isNavigating || !targetUrl) return;
+      isNavigating = true;
+
+      pageVeil.classList.remove('is-revealed');
+      pageVeil.classList.add('is-leaving');
+
+      // 音樂柔和漸弱
+      if (!bgmAudio.paused) {
+        const startVol = bgmAudio.volume;
+        const step = startVol / 10;
+        const fadeTimer = setInterval(() => {
+          if (bgmAudio.volume > step) {
+            bgmAudio.volume = Math.max(0, bgmAudio.volume - step);
+          } else {
+            bgmAudio.volume = 0;
+            clearInterval(fadeTimer);
+          }
+        }, TRANSITION_MS / 10);
+      }
+
+      setTimeout(() => {
+        window.location.href = targetUrl;
+      }, TRANSITION_MS);
+    }
 
     function updateBgmUi(playing) {
       if (isMuted) {
@@ -126,10 +180,6 @@
       }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      playBgm();
-    });
-
     function unlockBgmOnFirstInteraction() {
       if (!isMuted && bgmAudio.paused) {
         playBgm();
@@ -151,33 +201,41 @@
       }
     });
 
-    // QUIT 確認視窗控制
+    // QUIT 確認視窗控制（搭配柔和淡入縮放）
     const quitModalBackdrop = document.getElementById('quitModalBackdrop');
     const confirmQuitBtn = document.getElementById('confirmQuitBtn');
     const cancelQuitBtn = document.getElementById('cancelQuitBtn');
 
     function openQuitModal() {
       quitModalBackdrop.hidden = false;
+      requestAnimationFrame(() => {
+        quitModalBackdrop.classList.add('is-open');
+      });
       cancelQuitBtn.focus();
     }
 
     function closeQuitModal() {
-      quitModalBackdrop.hidden = true;
+      quitModalBackdrop.classList.remove('is-open');
+      setTimeout(() => {
+        quitModalBackdrop.hidden = true;
+      }, 260);
     }
 
     confirmQuitBtn.addEventListener('click', () => {
-      // 網頁環境中若非由腳本開啟的分頁，window.close() 可能受瀏覽器限制，改導向柔和的離開提示或留白狀態
-      window.close();
+      pageVeil.classList.remove('is-revealed');
+      pageVeil.classList.add('is-leaving');
+
       setTimeout(() => {
+        window.close();
         document.body.innerHTML = `
           <main style="width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;background:#ebe3d5;color:#4f3d2f;font-family:'Trebuchet MS','Segoe UI',sans-serif;text-align:center;padding:24px;">
             <div>
-              <p style="font-size:1.3rem;font-weight:700;margin-bottom:12px;">See you next time at the clinic.</p>
+              <p style="font-size:1.3rem;font-weight:700;margin-bottom:14px;">See you next time at the clinic.</p>
               <a href="opening.html" style="display:inline-block;padding:8px 18px;border-radius:999px;background:#faf5ea;color:#4f3d2f;text-decoration:none;border:1.5px solid rgba(91,70,54,0.35);font-weight:700;">Back to Title</a>
             </div>
           </main>
         `;
-      }, 120);
+      }, TRANSITION_MS);
     });
 
     cancelQuitBtn.addEventListener('click', closeQuitModal);
@@ -210,12 +268,11 @@
         }
         const targetUrl = menuRoutes[action];
         if (targetUrl) {
-          window.location.href = targetUrl;
+          navigateWithFade(targetUrl);
         }
       });
     });
 
-    // 提供外部或後續頁面呼叫的游標狀態切換小工具
     window.setCursorState = function (state) {
       document.body.classList.remove('is-loading', 'is-dragging');
       if (state === 'loading') {
@@ -225,7 +282,6 @@
       }
     };
 
-    // 尚未放入 PNG 圖檔時，自動顯示文字備援按鈕
     function handleBtnFallback(imgEl, label) {
       const btn = imgEl.parentElement;
       imgEl.remove();
