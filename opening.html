@@ -62,6 +62,30 @@
         >
       </button>
     </nav>
+
+    <!-- QUIT 置中確認小視窗 -->
+    <div
+      id="quitModalBackdrop"
+      class="quit-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="quitModalTitle"
+      hidden
+    >
+      <div class="quit-modal-card">
+        <p id="quitModalTitle" class="quit-modal-text">
+          Leaving so soon? Sure you want to quit?
+        </p>
+        <div class="quit-modal-actions">
+          <button type="button" id="confirmQuitBtn" class="quit-btn quit-btn-confirm">
+            Yes, Quit
+          </button>
+          <button type="button" id="cancelQuitBtn" class="quit-btn quit-btn-cancel">
+            Stay
+          </button>
+        </div>
+      </div>
+    </div>
   </main>
 
   <!-- 開場背景音樂播放器（自動循環） -->
@@ -125,6 +149,70 @@
       } else {
         playBgm();
       }
+    });
+
+    // QUIT 確認視窗控制
+    const quitModalBackdrop = document.getElementById('quitModalBackdrop');
+    const confirmQuitBtn = document.getElementById('confirmQuitBtn');
+    const cancelQuitBtn = document.getElementById('cancelQuitBtn');
+
+    function openQuitModal() {
+      quitModalBackdrop.hidden = false;
+      cancelQuitBtn.focus();
+    }
+
+    function closeQuitModal() {
+      quitModalBackdrop.hidden = true;
+    }
+
+    confirmQuitBtn.addEventListener('click', () => {
+      // 網頁環境中若非由腳本開啟的分頁，window.close() 可能受瀏覽器限制，改導向柔和的離開提示或留白狀態
+      window.close();
+      setTimeout(() => {
+        document.body.innerHTML = `
+          <main style="width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;background:#ebe3d5;color:#4f3d2f;font-family:'Trebuchet MS','Segoe UI',sans-serif;text-align:center;padding:24px;">
+            <div>
+              <p style="font-size:1.3rem;font-weight:700;margin-bottom:12px;">See you next time at the clinic.</p>
+              <a href="opening.html" style="display:inline-block;padding:8px 18px;border-radius:999px;background:#faf5ea;color:#4f3d2f;text-decoration:none;border:1.5px solid rgba(91,70,54,0.35);font-weight:700;">Back to Title</a>
+            </div>
+          </main>
+        `;
+      }, 120);
+    });
+
+    cancelQuitBtn.addEventListener('click', closeQuitModal);
+
+    quitModalBackdrop.addEventListener('click', (event) => {
+      if (event.target === quitModalBackdrop) {
+        closeQuitModal();
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !quitModalBackdrop.hidden) {
+        closeQuitModal();
+      }
+    });
+
+    // 選單按鈕跳轉邏輯
+    const menuRoutes = {
+      START: 'new.html',
+      SETTINGS: 'setting.html',
+      SAVES: 'save.html'
+    };
+
+    document.querySelectorAll('.menu-img-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.menu;
+        if (action === 'QUIT') {
+          openQuitModal();
+          return;
+        }
+        const targetUrl = menuRoutes[action];
+        if (targetUrl) {
+          window.location.href = targetUrl;
+        }
+      });
     });
 
     // 提供外部或後續頁面呼叫的游標狀態切換小工具
