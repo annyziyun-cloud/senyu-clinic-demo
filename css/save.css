@@ -37,6 +37,7 @@
 .calendar-stamp-btn.has-save:focus-visible {
   transform: translate(-50%, -50%) rotate(0deg) scale(1.14);
   filter: drop-shadow(0 5px 10px rgba(72, 42, 26, 0.32));
+  outline: none;
 }
 
 .calendar-stamp-btn.has-save:active {
@@ -45,7 +46,7 @@
 
 /* 尚無存檔的日期呈現淡化狀態 */
 .calendar-stamp-btn.is-empty {
-  opacity: 0.36;
+  opacity: 0.35;
   cursor: var(--cursor-default, auto);
   transform: translate(-50%, -50%) rotate(-2deg) scale(0.9);
 }
@@ -54,6 +55,7 @@
 .calendar-stamp-btn.is-empty:focus-visible {
   transform: translate(-50%, -50%) rotate(-2deg) scale(0.9);
   filter: none;
+  outline: none;
 }
 
 .calendar-stamp-img {
@@ -85,13 +87,13 @@
 
 /* 印章圖檔缺失時的備援圓章 */
 .stamp-fallback-disc {
-  width: 44px;
-  height: 44px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   border: 2px dashed #9c3d2b;
   background: rgba(250, 244, 230, 0.85);
   color: #9c3d2b;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
@@ -136,22 +138,27 @@
   margin-bottom: 16px;
 }
 
+/* 左上角：Save (number) */
 .save-detail-date-badge {
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: 999px;
   background: #efe2cd;
-  border: 1px solid rgba(125, 95, 71, 0.4);
-  font-size: 0.85rem;
+  border: 1px solid rgba(125, 95, 71, 0.42);
+  font-size: 0.9rem;
   font-weight: 800;
   color: #6b4e35;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
+/* 右上角：(玩家名) Director */
 .save-detail-title {
   flex: 1;
   font-size: clamp(1.12rem, 1.8vw, 1.35rem);
   font-weight: 800;
   color: #463324;
   text-align: right;
+  word-break: break-word;
 }
 
 .save-detail-list {
@@ -175,6 +182,7 @@
   font-size: 0.95rem;
   font-weight: 700;
   color: #6c543e;
+  flex-shrink: 0;
 }
 
 .save-detail-row dd {
