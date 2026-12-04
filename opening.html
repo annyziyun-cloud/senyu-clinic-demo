@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Clinic - Start Screen</title>
+  <title>Senyu ENT Clinic - Start Screen</title>
   <link rel="stylesheet" href="css/opening.css">
 </head>
 <body>
@@ -14,7 +14,7 @@
     <!-- 全版面開場底圖 -->
     <img
       src="assets/images/bg-opening.png"
-      alt="Cozy Cottage Clinic Background"
+      alt="Senyu ENT Clinic Start Screen Background"
       class="opening-bg"
       onerror="this.style.display='none'"
     >
@@ -85,289 +85,444 @@
     </div>
   </main>
 
-  <!-- 開場背景音樂與機關音效播放器 -->
+  <!-- 開場背景音樂與木頭機關音效播放器 -->
   <audio id="openingBgm" src="assets/audio/bgm-opening.mp3" loop preload="auto"></audio>
   <audio id="sfxHover" src="assets/audio/sfx-hover.mp3" preload="auto"></audio>
   <audio id="sfxClick" src="assets/audio/sfx-click.mp3" preload="auto"></audio>
 
   <script>
-    const BGM_VOLUME = 0.35;
-    const SFX_VOLUME = 0.45;
-    const TRANSITION_MS = 460;
-
-    const pageVeil = document.getElementById('pageVeil');
-    const bgmAudio = document.getElementById('openingBgm');
-    const sfxHoverAudio = document.getElementById('sfxHover');
-    const sfxClickAudio = document.getElementById('sfxClick');
-    const bgmBtn = document.getElementById('bgmToggleBtn');
-    const bgmIcon = document.getElementById('bgmIcon');
-    const bgmLabel = document.getElementById('bgmLabel');
-
-    let isMuted = false;
-    let isNavigating = false;
-    let pendingModalAction = null; // 'START' | 'QUIT' | null
-    let modalCloseTimer = null;
-
-    bgmAudio.volume = BGM_VOLUME;
-    sfxHoverAudio.volume = SFX_VOLUME;
-    sfxClickAudio.volume = SFX_VOLUME;
-
-    // 播放短音效輔助函式
-    function playSfx(audioEl) {
-      if (!audioEl) return;
-      try {
-        audioEl.pause();
-        audioEl.currentTime = 0;
-        audioEl.volume = SFX_VOLUME;
-        const promise = audioEl.play();
-        if (promise && typeof promise.catch === 'function') {
-          promise.catch(() => {});
-        }
-      } catch (err) {
-        // 忽略尚未互動時的自動播放限制
-      }
-    }
-
-    function revealPage() {
-      isNavigating = false;
-      requestAnimationFrame(() => {
-        pageVeil.classList.remove('is-leaving');
-        pageVeil.classList.add('is-revealed');
-      });
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      revealPage();
-      playBgm();
-    });
-
-    window.addEventListener('pageshow', (event) => {
-      if (event.persisted) {
-        revealPage();
-      }
-    });
-
-    function navigateWithFade(targetUrl) {
-      if (isNavigating || !targetUrl) return;
-      isNavigating = true;
-
-      pageVeil.classList.remove('is-revealed');
-      pageVeil.classList.add('is-leaving');
-
-      if (!bgmAudio.paused) {
-        const startVol = bgmAudio.volume;
-        const step = startVol / 10;
-        const fadeTimer = setInterval(() => {
-          if (bgmAudio.volume > step) {
-            bgmAudio.volume = Math.max(0, bgmAudio.volume - step);
-          } else {
-            bgmAudio.volume = 0;
-            clearInterval(fadeTimer);
-          }
-        }, TRANSITION_MS / 10);
-      }
-
-      setTimeout(() => {
-        window.location.href = targetUrl;
-      }, TRANSITION_MS);
-    }
-
-    function updateBgmUi(playing) {
-      if (isMuted) {
-        bgmBtn.setAttribute('aria-pressed', 'true');
-        bgmIcon.textContent = '×';
-        bgmLabel.textContent = 'BGM: OFF';
-        bgmBtn.classList.add('is-muted');
-      } else {
-        bgmBtn.setAttribute('aria-pressed', 'false');
-        bgmIcon.textContent = '♪';
-        bgmLabel.textContent = playing ? 'BGM: ON' : 'BGM: TAP';
-        bgmBtn.classList.remove('is-muted');
-      }
-    }
-
-    async function playBgm() {
-      if (isMuted) return;
-      try {
-        bgmAudio.volume = BGM_VOLUME;
-        await bgmAudio.play();
-        updateBgmUi(true);
-      } catch (err) {
-        updateBgmUi(false);
-      }
-    }
-
-    function unlockBgmOnFirstInteraction() {
-      if (!isMuted && bgmAudio.paused) {
-        playBgm();
-      }
-      document.removeEventListener('pointerdown', unlockBgmOnFirstInteraction);
-      document.removeEventListener('keydown', unlockBgmOnFirstInteraction);
-    }
-    document.addEventListener('pointerdown', unlockBgmOnFirstInteraction);
-    document.addEventListener('keydown', unlockBgmOnFirstInteraction);
-
-    bgmBtn.addEventListener('pointerenter', () => {
-      playSfx(sfxHoverAudio);
-    });
-
-    bgmBtn.addEventListener('click', (event) => {
-      event.stopPropagation();
-      playSfx(sfxClickAudio);
-      isMuted = !isMuted;
-      if (isMuted) {
-        bgmAudio.pause();
-        updateBgmUi(false);
-      } else {
-        playBgm();
-      }
-    });
-
-    // 共用確認視窗設定
-    const modalConfig = {
-      START: {
-        message: 'Ready to start a new game?',
-        confirmLabel: 'Yes, Start',
-        cancelLabel: 'Not Yet',
-        onConfirm: () => {
-          navigateWithFade('new.html');
-        }
-      },
-      QUIT: {
-        message: 'Sure you want to quit?',
-        confirmLabel: 'Yes, Quit',
-        cancelLabel: 'Stay',
-        onConfirm: () => {
-          pageVeil.classList.remove('is-revealed');
-          pageVeil.classList.add('is-leaving');
-
-          setTimeout(() => {
-            window.close();
-            document.body.innerHTML = `
-              <main style="width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;background:#ebe3d5;color:#4f3d2f;font-family:'Trebuchet MS','Segoe UI',sans-serif;text-align:center;padding:24px;">
-                <div>
-                  <p style="font-size:1.3rem;font-weight:700;margin-bottom:14px;">See you next time at the clinic.</p>
-                  <a href="opening.html" style="display:inline-block;padding:8px 18px;border-radius:999px;background:#faf5ea;color:#4f3d2f;text-decoration:none;border:1.5px solid rgba(91,70,54,0.35);font-weight:700;">Back to Title</a>
-                </div>
-              </main>
-            `;
-          }, TRANSITION_MS);
-        }
-      }
-    };
-
-    const confirmModalBackdrop = document.getElementById('confirmModalBackdrop');
-    const confirmModalTitle = document.getElementById('confirmModalTitle');
-    const confirmActionBtn = document.getElementById('confirmActionBtn');
-    const cancelModalBtn = document.getElementById('cancelModalBtn');
-
-    function openConfirmModal(actionType) {
-      const config = modalConfig[actionType];
-      if (!config) return;
-
-      if (modalCloseTimer) {
-        clearTimeout(modalCloseTimer);
-        modalCloseTimer = null;
-      }
-
-      pendingModalAction = actionType;
-      confirmModalTitle.textContent = config.message;
-      confirmActionBtn.textContent = config.confirmLabel;
-      cancelModalBtn.textContent = config.cancelLabel;
-
-      confirmModalBackdrop.hidden = false;
-      requestAnimationFrame(() => {
-        confirmModalBackdrop.classList.add('is-open');
-      });
-      cancelModalBtn.focus();
-    }
-
-    function closeConfirmModal() {
-      confirmModalBackdrop.classList.remove('is-open');
-      pendingModalAction = null;
-      modalCloseTimer = setTimeout(() => {
-        confirmModalBackdrop.hidden = true;
-        modalCloseTimer = null;
-      }, 260);
-    }
-
-    [confirmActionBtn, cancelModalBtn].forEach((btn) => {
-      btn.addEventListener('pointerenter', () => {
-        playSfx(sfxHoverAudio);
-      });
-    });
-
-    confirmActionBtn.addEventListener('click', () => {
-      playSfx(sfxClickAudio);
-      const actionType = pendingModalAction;
-      const config = actionType ? modalConfig[actionType] : null;
-      closeConfirmModal();
-      if (config && typeof config.onConfirm === 'function') {
-        config.onConfirm();
-      }
-    });
-
-    cancelModalBtn.addEventListener('click', () => {
-      playSfx(sfxClickAudio);
-      closeConfirmModal();
-    });
-
-    confirmModalBackdrop.addEventListener('click', (event) => {
-      if (event.target === confirmModalBackdrop) {
-        playSfx(sfxClickAudio);
-        closeConfirmModal();
-      }
-    });
-
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !confirmModalBackdrop.hidden) {
-        playSfx(sfxClickAudio);
-        closeConfirmModal();
-      }
-    });
-
-    // 選單按鈕邏輯（移入機關聲 + 點選機關聲）
-    const directRoutes = {
-      SETTINGS: 'setting.html',
-      SAVES: 'save.html'
-    };
-
-    document.querySelectorAll('.menu-img-btn').forEach((btn) => {
-      btn.addEventListener('pointerenter', () => {
-        playSfx(sfxHoverAudio);
-      });
-
-      btn.addEventListener('click', () => {
-        playSfx(sfxClickAudio);
-        const action = btn.dataset.menu;
-        if (action === 'START' || action === 'QUIT') {
-          openConfirmModal(action);
-          return;
-        }
-        const targetUrl = directRoutes[action];
-        if (targetUrl) {
-          navigateWithFade(targetUrl);
-        }
-      });
-    });
-
-    window.setCursorState = function (state) {
-      document.body.classList.remove('is-loading', 'is-dragging');
-      if (state === 'loading') {
-        document.body.classList.add('is-loading');
-      } else if (state === 'dragging') {
-        document.body.classList.add('is-dragging');
-      }
-    };
-
     function handleBtnFallback(imgEl, label) {
+      if (!imgEl || !imgEl.parentElement) return;
       const btn = imgEl.parentElement;
-      imgEl.remove();
       const span = document.createElement('span');
       span.className = 'menu-fallback-text';
       span.textContent = label;
-      btn.appendChild(span);
+      imgEl.replaceWith(span);
     }
+  </script>
+
+  <script>
+    (() => {
+      const SETTINGS_STORAGE_KEY = 'senyu_clinic_settings_v1';
+      const BGM_SESSION_KEY = 'senyu_clinic_bgm_session_v1';
+      const DEFAULT_BGM_VOLUME = 0.35;
+      const SFX_VOLUME = 0.45;
+      const TRANSITION_MS = 460;
+
+      const pageVeil = document.getElementById('pageVeil');
+      const bgmAudio = document.getElementById('openingBgm');
+      const sfxHoverAudio = document.getElementById('sfxHover');
+      const sfxClickAudio = document.getElementById('sfxClick');
+      const bgmBtn = document.getElementById('bgmToggleBtn');
+      const bgmIcon = document.getElementById('bgmIcon');
+      const bgmLabel = document.getElementById('bgmLabel');
+
+      let isMuted = false;
+      let currentBgmVolume = DEFAULT_BGM_VOLUME;
+      let isNavigating = false;
+      let pendingModalAction = null; // 'START' | 'QUIT' | null
+      let modalCloseTimer = null;
+      let hasAppliedSessionTime = false;
+
+      function loadSavedAudioPrefs() {
+        let vol = DEFAULT_BGM_VOLUME;
+        let muted = false;
+
+        try {
+          const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (typeof parsed.bgmVolume === 'number') {
+              vol = Math.max(0, Math.min(1, parsed.bgmVolume / 100));
+            }
+            if (typeof parsed.bgmMuted === 'boolean') {
+              muted = parsed.bgmMuted;
+            }
+          }
+        } catch (err) {}
+
+        try {
+          const sessionRaw = sessionStorage.getItem(BGM_SESSION_KEY);
+          if (sessionRaw) {
+            const sessionState = JSON.parse(sessionRaw);
+            if (typeof sessionState.volume === 'number') {
+              vol = Math.max(0, Math.min(1, sessionState.volume / 100));
+            }
+            if (typeof sessionState.muted === 'boolean') {
+              muted = sessionState.muted;
+            }
+          }
+        } catch (err) {}
+
+        currentBgmVolume = vol;
+        isMuted = muted;
+      }
+
+      function readBgmSession() {
+        try {
+          const raw = sessionStorage.getItem(BGM_SESSION_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function saveBgmSession(isPlaying) {
+        if (!bgmAudio) return;
+        try {
+          sessionStorage.setItem(BGM_SESSION_KEY, JSON.stringify({
+            currentTime: Number.isFinite(bgmAudio.currentTime) ? bgmAudio.currentTime : 0,
+            isPlaying: Boolean(isPlaying),
+            muted: Boolean(isMuted),
+            volume: Math.round(currentBgmVolume * 100),
+            updatedAt: Date.now()
+          }));
+        } catch (err) {}
+      }
+
+      function syncSettingsStorageBgm() {
+        try {
+          const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+          const base = raw ? JSON.parse(raw) : {};
+          base.bgmVolume = Math.round(currentBgmVolume * 100);
+          base.bgmMuted = Boolean(isMuted);
+          localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(base));
+        } catch (err) {}
+      }
+
+      loadSavedAudioPrefs();
+      if (bgmAudio) {
+        bgmAudio.volume = isMuted ? 0 : currentBgmVolume;
+      }
+
+      function playSfx(audioEl) {
+        if (!audioEl || typeof audioEl.play !== 'function') return;
+        try {
+          audioEl.pause();
+          audioEl.currentTime = 0;
+          audioEl.volume = SFX_VOLUME;
+          const p = audioEl.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {});
+          }
+        } catch (err) {}
+      }
+
+      function revealPage() {
+        isNavigating = false;
+        hasAppliedSessionTime = false;
+        loadSavedAudioPrefs();
+        if (bgmAudio) {
+          bgmAudio.volume = isMuted ? 0 : currentBgmVolume;
+        }
+        if (pageVeil) {
+          requestAnimationFrame(() => {
+            pageVeil.classList.remove('is-leaving');
+            pageVeil.classList.add('is-revealed');
+          });
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', () => {
+          revealPage();
+          playBgm();
+        });
+      } else {
+        revealPage();
+        playBgm();
+      }
+
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) {
+          revealPage();
+          playBgm();
+        }
+      });
+
+      window.addEventListener('pagehide', () => {
+        saveBgmSession(bgmAudio ? !bgmAudio.paused : !isMuted);
+      });
+
+      function navigateWithFade(targetUrl, options = {}) {
+        const { continueBgm = false, fadeAudio = true } = options;
+        if (isNavigating || !targetUrl) return;
+        isNavigating = true;
+
+        if (continueBgm) {
+          saveBgmSession(bgmAudio ? !bgmAudio.paused : !isMuted);
+        }
+
+        if (pageVeil) {
+          pageVeil.classList.remove('is-revealed');
+          pageVeil.classList.add('is-leaving');
+        }
+
+        if (fadeAudio && bgmAudio && !bgmAudio.paused) {
+          const startVol = bgmAudio.volume;
+          const step = startVol / 10;
+          const fadeTimer = setInterval(() => {
+            if (bgmAudio.volume > step) {
+              bgmAudio.volume = Math.max(0, bgmAudio.volume - step);
+            } else {
+              bgmAudio.volume = 0;
+              clearInterval(fadeTimer);
+            }
+          }, TRANSITION_MS / 10);
+        }
+
+        setTimeout(() => {
+          window.location.href = targetUrl;
+        }, TRANSITION_MS);
+      }
+
+      function updateBgmUi(playing) {
+        if (!bgmBtn || !bgmIcon || !bgmLabel) return;
+        if (isMuted || currentBgmVolume === 0) {
+          bgmBtn.setAttribute('aria-pressed', 'true');
+          bgmIcon.textContent = '×';
+          bgmLabel.textContent = 'BGM: OFF';
+          bgmBtn.classList.add('is-muted');
+        } else {
+          bgmBtn.setAttribute('aria-pressed', 'false');
+          bgmIcon.textContent = '♪';
+          bgmLabel.textContent = playing ? 'BGM: ON' : 'BGM: TAP';
+          bgmBtn.classList.remove('is-muted');
+        }
+      }
+
+      async function playBgm() {
+        if (!bgmAudio) return;
+        if (isMuted || currentBgmVolume === 0) {
+          bgmAudio.pause();
+          updateBgmUi(false);
+          saveBgmSession(false);
+          return;
+        }
+
+        const sessionState = readBgmSession();
+        const seekToSessionTime = () => {
+          if (
+            !hasAppliedSessionTime &&
+            sessionState &&
+            typeof sessionState.currentTime === 'number' &&
+            sessionState.currentTime > 0
+          ) {
+            try {
+              const elapsedSec = sessionState.updatedAt
+                ? Math.max(0, (Date.now() - sessionState.updatedAt) / 1000)
+                : 0;
+              const duration = Number.isFinite(bgmAudio.duration) && bgmAudio.duration > 0
+                ? bgmAudio.duration
+                : 0;
+              const targetTime = duration > 0
+                ? (sessionState.currentTime + elapsedSec) % duration
+                : sessionState.currentTime + elapsedSec;
+              bgmAudio.currentTime = Math.max(0, targetTime);
+              hasAppliedSessionTime = true;
+            } catch (err) {}
+          }
+        };
+
+        if (bgmAudio.readyState >= 1) {
+          seekToSessionTime();
+        } else {
+          bgmAudio.addEventListener('loadedmetadata', seekToSessionTime, { once: true });
+        }
+
+        try {
+          bgmAudio.volume = currentBgmVolume;
+          await bgmAudio.play();
+          updateBgmUi(true);
+          saveBgmSession(true);
+        } catch (err) {
+          updateBgmUi(false);
+        }
+      }
+
+      function unlockBgmOnFirstInteraction() {
+        if (!isMuted && currentBgmVolume > 0 && bgmAudio && bgmAudio.paused) {
+          playBgm();
+        }
+        document.removeEventListener('pointerdown', unlockBgmOnFirstInteraction);
+        document.removeEventListener('keydown', unlockBgmOnFirstInteraction);
+      }
+      document.addEventListener('pointerdown', unlockBgmOnFirstInteraction);
+      document.addEventListener('keydown', unlockBgmOnFirstInteraction);
+
+      if (bgmBtn) {
+        bgmBtn.addEventListener('pointerenter', () => {
+          playSfx(sfxHoverAudio);
+        });
+
+        bgmBtn.addEventListener('click', (event) => {
+          event.stopPropagation();
+          playSfx(sfxClickAudio);
+          isMuted = !isMuted;
+          if (!isMuted && currentBgmVolume === 0) {
+            currentBgmVolume = DEFAULT_BGM_VOLUME;
+          }
+          syncSettingsStorageBgm();
+
+          if (isMuted) {
+            if (bgmAudio) bgmAudio.pause();
+            updateBgmUi(false);
+            saveBgmSession(false);
+          } else {
+            playBgm();
+          }
+        });
+      }
+
+      // 共用確認視窗設定（START 與 QUIT 維持既有行為）
+      const modalConfig = {
+        START: {
+          message: 'Ready to start a new game?',
+          confirmLabel: 'Yes, Start',
+          cancelLabel: 'Not Yet',
+          onConfirm: () => {
+            navigateWithFade('new.html', { continueBgm: false, fadeAudio: true });
+          }
+        },
+        QUIT: {
+          message: 'Sure you want to quit?',
+          confirmLabel: 'Yes, Quit',
+          cancelLabel: 'Stay',
+          onConfirm: () => {
+            if (pageVeil) {
+              pageVeil.classList.remove('is-revealed');
+              pageVeil.classList.add('is-leaving');
+            }
+
+            setTimeout(() => {
+              window.close();
+              document.body.innerHTML = `
+                <main style="width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;background:#ebe3d5;color:#4f3d2f;font-family:'Trebuchet MS','Segoe UI',sans-serif;text-align:center;padding:24px;">
+                  <div>
+                    <p style="font-size:1.3rem;font-weight:700;margin-bottom:14px;">See you next time at the clinic.</p>
+                    <a href="opening.html" style="display:inline-block;padding:8px 18px;border-radius:999px;background:#faf5ea;color:#4f3d2f;text-decoration:none;border:1.5px solid rgba(91,70,54,0.35);font-weight:700;">Back to Title</a>
+                  </div>
+                </main>
+              `;
+            }, TRANSITION_MS);
+          }
+        }
+      };
+
+      const confirmModalBackdrop = document.getElementById('confirmModalBackdrop');
+      const confirmModalTitle = document.getElementById('confirmModalTitle');
+      const confirmActionBtn = document.getElementById('confirmActionBtn');
+      const cancelModalBtn = document.getElementById('cancelModalBtn');
+
+      function openConfirmModal(actionType) {
+        const config = modalConfig[actionType];
+        if (!config || !confirmModalBackdrop) return;
+
+        if (modalCloseTimer) {
+          clearTimeout(modalCloseTimer);
+          modalCloseTimer = null;
+        }
+
+        pendingModalAction = actionType;
+        if (confirmModalTitle) confirmModalTitle.textContent = config.message;
+        if (confirmActionBtn) confirmActionBtn.textContent = config.confirmLabel;
+        if (cancelModalBtn) cancelModalBtn.textContent = config.cancelLabel;
+
+        confirmModalBackdrop.hidden = false;
+        requestAnimationFrame(() => {
+          confirmModalBackdrop.classList.add('is-open');
+        });
+        if (cancelModalBtn) cancelModalBtn.focus();
+      }
+
+      function closeConfirmModal() {
+        if (!confirmModalBackdrop) return;
+        confirmModalBackdrop.classList.remove('is-open');
+        pendingModalAction = null;
+        modalCloseTimer = setTimeout(() => {
+          confirmModalBackdrop.hidden = true;
+          modalCloseTimer = null;
+        }, 260);
+      }
+
+      [confirmActionBtn, cancelModalBtn].forEach((btn) => {
+        if (!btn) return;
+        btn.addEventListener('pointerenter', () => {
+          playSfx(sfxHoverAudio);
+        });
+      });
+
+      if (confirmActionBtn) {
+        confirmActionBtn.addEventListener('click', () => {
+          playSfx(sfxClickAudio);
+          const actionType = pendingModalAction;
+          const config = actionType ? modalConfig[actionType] : null;
+          closeConfirmModal();
+          if (config && typeof config.onConfirm === 'function') {
+            config.onConfirm();
+          }
+        });
+      }
+
+      if (cancelModalBtn) {
+        cancelModalBtn.addEventListener('click', () => {
+          playSfx(sfxClickAudio);
+          closeConfirmModal();
+        });
+      }
+
+      if (confirmModalBackdrop) {
+        confirmModalBackdrop.addEventListener('click', (event) => {
+          if (event.target === confirmModalBackdrop) {
+            playSfx(sfxClickAudio);
+            closeConfirmModal();
+          }
+        });
+      }
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && confirmModalBackdrop && !confirmModalBackdrop.hidden) {
+          playSfx(sfxClickAudio);
+          closeConfirmModal();
+        }
+      });
+
+      // 選單按鈕邏輯：SETTINGS 與 SAVES 延續 BGM，START 與 QUIT 走確認視窗
+      const continuedRoutes = {
+        SETTINGS: 'setting.html',
+        SAVES: 'save.html'
+      };
+
+      document.querySelectorAll('.menu-img-btn').forEach((btn) => {
+        btn.addEventListener('pointerenter', () => {
+          playSfx(sfxHoverAudio);
+        });
+
+        btn.addEventListener('click', () => {
+          playSfx(sfxClickAudio);
+          const action = btn.dataset.menu;
+
+          if (action === 'START' || action === 'QUIT') {
+            openConfirmModal(action);
+            return;
+          }
+
+          const continuedUrl = continuedRoutes[action];
+          if (continuedUrl) {
+            navigateWithFade(continuedUrl, { continueBgm: true, fadeAudio: false });
+          }
+        });
+      });
+
+      window.setCursorState = function (state) {
+        document.body.classList.remove('is-loading', 'is-dragging');
+        if (state === 'loading') {
+          document.body.classList.add('is-loading');
+        } else if (state === 'dragging') {
+          document.body.classList.add('is-dragging');
+        }
+      };
+    })();
   </script>
 </body>
 </html>
