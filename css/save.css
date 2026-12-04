@@ -57,7 +57,7 @@
 }
 
 .calendar-stamp-img {
-  width: clamp(46px, 4.4vw, 64px);
+  width: clamp(64px, 6.2vw, 92px);
   height: auto;
   display: block;
   pointer-events: none;
@@ -65,12 +65,12 @@
 }
 
 .stamp-mini-caption {
-  font-size: clamp(0.68rem, 0.85vw, 0.82rem);
+  font-size: clamp(0.76rem, 0.95vw, 0.92rem);
   font-weight: 800;
-  line-height: 1.1;
-  padding: 2px 7px;
+  line-height: 1.15;
+  padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(250, 244, 230, 0.88);
+  background: rgba(250, 244, 230, 0.9);
   color: #6b2e22;
   border: 1px solid rgba(125, 95, 71, 0.35);
   pointer-events: none;
