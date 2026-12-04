@@ -105,19 +105,6 @@
   <audio id="sfxClick" src="assets/audio/sfx-click.mp3" preload="auto"></audio>
 
   <script>
-    // 印章圖片載入失敗時的備援顯示
-    function handleStampImgFallback(imgEl) {
-      if (!imgEl || !imgEl.parentElement) return;
-      imgEl.style.display = 'none';
-      if (imgEl.parentElement.querySelector('.stamp-fallback-disc')) return;
-      const disc = document.createElement('span');
-      disc.className = 'stamp-fallback-disc';
-      disc.textContent = 'OK';
-      imgEl.parentElement.appendChild(disc);
-    }
-  </script>
-
-  <script>
     (() => {
       // =========================================
       // 常數與預設設定
@@ -131,13 +118,13 @@
       const TRANSITION_MS = 460;
       const MAX_SAVES = 5;
 
-      // 五個印章在月曆上的座標（可依實際畫面微調 left / top 百分比）
+      // 五個印章在月曆上的座標（對齊 2、9、16、23、30 號格子）
       const CALENDAR_DAYS = [
-        { day: 2,  left: '37.2%', top: '34.8%' },
-        { day: 9,  left: '38.8%', top: '46.2%' },
-        { day: 16, left: '40.5%', top: '57.6%' },
-        { day: 23, left: '42.3%', top: '69.2%' },
-        { day: 30, left: '44.2%', top: '80.8%' }
+        { day: 2,  left: '49.0%', top: '38.5%' },
+        { day: 9,  left: '51.7%', top: '47.5%' },
+        { day: 16, left: '54.4%', top: '56.5%' },
+        { day: 23, left: '57.2%', top: '66.0%' },
+        { day: 30, left: '60.0%', top: '75.5%' }
       ];
 
       // 首次開啟時的測試假資料（最多 5 筆）
@@ -205,6 +192,19 @@
       const bgmAudio = document.getElementById('openingBgm');
       const sfxHoverAudio = document.getElementById('sfxHover');
       const sfxClickAudio = document.getElementById('sfxClick');
+
+      // =========================================
+      // 印章圖片載入失敗備援
+      // =========================================
+      function handleStampImgFallback(imgEl) {
+        if (!imgEl || !imgEl.parentElement) return;
+        imgEl.style.display = 'none';
+        if (imgEl.parentElement.querySelector('.stamp-fallback-disc')) return;
+        const disc = document.createElement('span');
+        disc.className = 'stamp-fallback-disc';
+        disc.textContent = 'OK';
+        imgEl.parentElement.appendChild(disc);
+      }
 
       // =========================================
       // 存檔資料讀寫與格式化
@@ -464,20 +464,20 @@
         selectedDay = day;
         const slotNum = getDisplaySlotNumber(saveItem, saveIndex);
 
-        saveDetailDateBadge.textContent = `Day ${saveItem.day}`;
-        saveDetailTitle.textContent = `Save ${slotNum} - Director ${saveItem.directorName}`;
-        saveDetailTime.textContent = saveItem.savedAt;
-        saveDetailLevel.textContent = saveItem.level;
-        saveDetailProgress.textContent = formatProgressText(saveItem.months, saveItem.runs);
+        if (saveDetailDateBadge) saveDetailDateBadge.textContent = `Day ${saveItem.day}`;
+        if (saveDetailTitle) saveDetailTitle.textContent = `Save ${slotNum} - Director ${saveItem.directorName}`;
+        if (saveDetailTime) saveDetailTime.textContent = saveItem.savedAt;
+        if (saveDetailLevel) saveDetailLevel.textContent = saveItem.level;
+        if (saveDetailProgress) saveDetailProgress.textContent = formatProgressText(saveItem.months, saveItem.runs);
 
-        deleteConfirmBar.hidden = true;
-        saveDetailActions.hidden = false;
+        if (deleteConfirmBar) deleteConfirmBar.hidden = true;
+        if (saveDetailActions) saveDetailActions.hidden = false;
 
         saveDetailBackdrop.hidden = false;
         requestAnimationFrame(() => {
           saveDetailBackdrop.classList.add('is-open');
         });
-        loadSaveBtn.focus();
+        if (loadSaveBtn) loadSaveBtn.focus();
       }
 
       function closeSaveDetailModal() {
@@ -486,8 +486,8 @@
         selectedDay = null;
         modalCloseTimer = setTimeout(() => {
           saveDetailBackdrop.hidden = true;
-          deleteConfirmBar.hidden = true;
-          saveDetailActions.hidden = false;
+          if (deleteConfirmBar) deleteConfirmBar.hidden = true;
+          if (saveDetailActions) saveDetailActions.hidden = false;
           modalCloseTimer = null;
         }, 260);
       }
@@ -499,65 +499,77 @@
       });
 
       // 讀取存檔並進入遊戲
-      loadSaveBtn.addEventListener('click', () => {
-        if (selectedDay === null || isLeaving) return;
-        const saveItem = getSaveByDay(selectedDay);
-        if (!saveItem) return;
+      if (loadSaveBtn) {
+        loadSaveBtn.addEventListener('click', () => {
+          if (selectedDay === null || isLeaving) return;
+          const saveItem = getSaveByDay(selectedDay);
+          if (!saveItem) return;
 
-        playSfx(sfxClickAudio);
-        try {
-          localStorage.setItem(ACTIVE_SAVE_KEY, JSON.stringify(saveItem));
-        } catch (err) {}
+          playSfx(sfxClickAudio);
+          try {
+            localStorage.setItem(ACTIVE_SAVE_KEY, JSON.stringify(saveItem));
+          } catch (err) {}
 
-        document.body.classList.add('is-loading');
-        closeSaveDetailModal();
-        isLeaving = true;
+          document.body.classList.add('is-loading');
+          closeSaveDetailModal();
+          isLeaving = true;
 
-        if (pageVeil) {
-          pageVeil.classList.remove('is-revealed');
-          pageVeil.classList.add('is-leaving');
-        }
+          if (pageVeil) {
+            pageVeil.classList.remove('is-revealed');
+            pageVeil.classList.add('is-leaving');
+          }
 
-        setTimeout(() => {
-          window.location.href = 'new.html';
-        }, TRANSITION_MS);
-      });
+          setTimeout(() => {
+            window.location.href = 'new.html';
+          }, TRANSITION_MS);
+        });
+      }
 
       // 刪除流程：先展開確認列，確認後才刪除
-      deleteSaveBtn.addEventListener('click', () => {
-        playSfx(sfxClickAudio);
-        deleteConfirmBar.hidden = false;
-        saveDetailActions.hidden = true;
-        cancelDeleteBtn.focus();
-      });
+      if (deleteSaveBtn) {
+        deleteSaveBtn.addEventListener('click', () => {
+          playSfx(sfxClickAudio);
+          if (deleteConfirmBar) deleteConfirmBar.hidden = false;
+          if (saveDetailActions) saveDetailActions.hidden = true;
+          if (cancelDeleteBtn) cancelDeleteBtn.focus();
+        });
+      }
 
-      cancelDeleteBtn.addEventListener('click', () => {
-        playSfx(sfxClickAudio);
-        deleteConfirmBar.hidden = true;
-        saveDetailActions.hidden = false;
-        deleteSaveBtn.focus();
-      });
+      if (cancelDeleteBtn) {
+        cancelDeleteBtn.addEventListener('click', () => {
+          playSfx(sfxClickAudio);
+          if (deleteConfirmBar) deleteConfirmBar.hidden = true;
+          if (saveDetailActions) saveDetailActions.hidden = false;
+          if (deleteSaveBtn) deleteSaveBtn.focus();
+        });
+      }
 
-      confirmDeleteBtn.addEventListener('click', () => {
-        if (selectedDay === null) return;
-        playSfx(sfxClickAudio);
-        saves = saves.filter((s) => s.day !== selectedDay);
-        persistSaves();
-        renderCalendarStamps();
-        closeSaveDetailModal();
-      });
+      if (confirmDeleteBtn) {
+        confirmDeleteBtn.addEventListener('click', () => {
+          if (selectedDay === null) return;
+          playSfx(sfxClickAudio);
+          saves = saves.filter((s) => s.day !== selectedDay);
+          persistSaves();
+          renderCalendarStamps();
+          closeSaveDetailModal();
+        });
+      }
 
-      closeDetailBtn.addEventListener('click', () => {
-        playSfx(sfxClickAudio);
-        closeSaveDetailModal();
-      });
-
-      saveDetailBackdrop.addEventListener('click', (e) => {
-        if (e.target === saveDetailBackdrop) {
+      if (closeDetailBtn) {
+        closeDetailBtn.addEventListener('click', () => {
           playSfx(sfxClickAudio);
           closeSaveDetailModal();
-        }
-      });
+        });
+      }
+
+      if (saveDetailBackdrop) {
+        saveDetailBackdrop.addEventListener('click', (e) => {
+          if (e.target === saveDetailBackdrop) {
+            playSfx(sfxClickAudio);
+            closeSaveDetailModal();
+          }
+        });
+      }
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && saveDetailBackdrop && !saveDetailBackdrop.hidden) {
