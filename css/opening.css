@@ -327,28 +327,33 @@ body.is-dragging *,
 }
 
 /* =========================================
-   主選單按鈕中文小副標（英文模式自動隱藏）
+   主選單按鈕中文小副標（右側顯示，英文模式自動隱藏）
    ========================================= */
 .menu-img-btn {
+  position: relative;
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
-  gap: 2px;
+  justify-content: center;
 }
 
 .menu-sub-label {
-  font-size: clamp(0.78rem, 1.05vw, 0.94rem);
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-size: clamp(0.82rem, 1.05vw, 0.98rem);
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   color: #5c4636;
-  opacity: 0.85;
+  opacity: 0.88;
   text-shadow: 0 1px 4px rgba(250, 244, 230, 0.95);
   pointer-events: none;
   user-select: none;
   transition: opacity 0.18s ease, color 0.18s ease;
 }
 
-/* 英文模式內容為空時完全隱藏，不影響原本按鈕間距 */
+/* 英文模式內容為空時完全隱藏 */
 .menu-sub-label:empty {
   display: none;
 }
