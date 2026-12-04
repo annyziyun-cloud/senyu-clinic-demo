@@ -2,15 +2,6 @@
    Senyu ENT Clinic - Settings Page Layout
    ========================================= */
 
-/* 讓背景圖完整顯示不被放大裁切，並補上與木桌相近的底色 */
-.opening-stage {
-  background: #7b5e43;
-}
-
-.opening-bg {
-  object-fit: contain;
-}
-
 /* 雙頁設定面板：往上展開、拉開左右距離 */
 .settings-book {
   position: relative;
