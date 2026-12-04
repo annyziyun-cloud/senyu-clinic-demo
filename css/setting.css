@@ -11,15 +11,15 @@
   object-fit: contain;
 }
 
-/* 雙頁設定面板：往上展開、拉開左右距離並避開左頁藥罐與便條紙 */
+/* 雙頁設定面板：往上展開、拉開左右距離 */
 .settings-book {
   position: relative;
   z-index: 2;
-  width: min(76vw, 1060px);
-  height: min(74vh, 660px);
+  width: min(78vw, 1080px);
+  height: min(76vh, 680px);
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: clamp(52px, 7.5vw, 112px);
+  gap: clamp(56px, 8vw, 120px);
   align-content: start;
   padding: clamp(54px, 9.5vh, 96px) clamp(24px, 3.5vw, 52px) 0;
   color: var(--ink-brown, #483526);
@@ -36,6 +36,12 @@
 /* 左頁稍微往右避開左上藥罐與左側便條紙 */
 .settings-page-left {
   padding-left: clamp(28px, 4vw, 56px);
+}
+
+/* 右頁 Language 整塊往右移動，靠近右頁中央並遠離書脊 */
+.settings-page-right {
+  padding-left: clamp(46px, 5.5vw, 84px);
+  padding-right: clamp(24px, 3vw, 44px);
 }
 
 .settings-heading {
@@ -226,29 +232,25 @@ body.is-dragging .slider-knob-img {
 }
 
 /* =========================================
-   底部操作列：往上移到書本紙面內
+   左右頁下方獨立操作按鈕（放大＋分區擺放）
    ========================================= */
 .settings-footer {
-  position: absolute;
-  bottom: clamp(84px, 18vh, 140px);
-  left: 50%;
-  transform: translateX(-50%);
+  position: static;
   z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 22px;
 }
 
 .setting-action-btn {
-  padding: 11px 24px;
+  position: absolute;
+  bottom: clamp(106px, 18.5vh, 178px);
+  padding: 14px 30px;
   border-radius: 999px;
   border: 1.5px solid var(--border-wood, #7d5f47);
   font-family: "Trebuchet MS", "Segoe UI", sans-serif;
-  font-size: clamp(0.98rem, 1.25vw, 1.12rem);
-  font-weight: 700;
+  font-size: clamp(1.08rem, 1.4vw, 1.28rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
   color: var(--ink-brown, #483526);
-  box-shadow: 0 4px 12px rgba(72, 53, 38, 0.16);
+  box-shadow: 0 5px 14px rgba(72, 53, 38, 0.18);
   transition: transform 0.16s ease, background-color 0.16s ease;
 }
 
@@ -261,7 +263,9 @@ body.is-dragging .slider-knob-img {
   transform: scale(0.97);
 }
 
+/* 左頁下方空白區 */
 .setting-btn-reset {
+  left: clamp(22%, 25.5vw, 28%);
   background: #efe6d5;
 }
 
@@ -270,7 +274,13 @@ body.is-dragging .slider-knob-img {
   background: #e4d8c2;
 }
 
+/* 右頁下方、針筒插圖左側空白區 */
+.save-action-group {
+  position: static;
+}
+
 .setting-btn-save {
+  left: clamp(54%, 57.5vw, 61%);
   background: var(--btn-cancel-bg, #e3ecd8);
   color: var(--btn-cancel-ink, #3a4a31);
 }
@@ -280,28 +290,24 @@ body.is-dragging .slider-knob-img {
   background: var(--btn-cancel-hover, #d3e2c3);
 }
 
-.save-action-group {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-}
-
+/* 顯示在 Save Settings 右側或上方，避開針筒 */
 .save-status-text {
   position: absolute;
-  left: calc(100% + 14px);
+  bottom: calc(clamp(106px, 18.5vh, 178px) + 56px);
+  left: clamp(54%, 57.5vw, 61%);
   white-space: nowrap;
-  font-size: clamp(0.98rem, 1.2vw, 1.08rem);
+  font-size: clamp(1rem, 1.25vw, 1.15rem);
   font-weight: 800;
   color: #4a5d3e;
   opacity: 0;
-  transform: translateX(-4px);
+  transform: translateY(4px);
   transition: opacity 0.24s ease, transform 0.24s ease;
   pointer-events: none;
 }
 
 .save-status-text.is-visible {
   opacity: 1;
-  transform: translateX(0);
+  transform: translateY(0);
 }
 
 .fallback-glyph {
@@ -318,7 +324,7 @@ body.is-dragging .slider-knob-img {
   .settings-book {
     width: 92vw;
     height: auto;
-    max-height: 76vh;
+    max-height: 74vh;
     overflow-y: auto;
     grid-template-columns: 1fr;
     gap: 24px;
@@ -327,18 +333,30 @@ body.is-dragging .slider-knob-img {
     border-radius: 18px;
   }
 
-  .settings-page-left {
+  .settings-page-left,
+  .settings-page-right {
     padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .setting-action-btn {
+    position: static;
+    padding: 11px 22px;
   }
 
   .settings-footer {
-    bottom: 18px;
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
     gap: 12px;
   }
 
   .save-status-text {
     position: static;
-    margin-left: 8px;
+    margin-left: 6px;
   }
 }
 
