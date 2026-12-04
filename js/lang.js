@@ -26,6 +26,10 @@
       modal_quit_cancel: 'Stay',
       quit_farewell: 'See you next time at the clinic.',
       quit_back_title: 'Back to Title',
+      menu_sub_start: '',
+      menu_sub_settings: '',
+      menu_sub_saves: '',
+      menu_sub_quit: '',
 
       // 設定頁面 (setting.html)
       title_setting: 'Clinic - Settings',
@@ -78,6 +82,10 @@
       modal_quit_cancel: '留下來',
       quit_farewell: '下次見，診所隨時歡迎你。',
       quit_back_title: '回到標題',
+      menu_sub_start: '開始遊戲',
+      menu_sub_settings: '系統設定',
+      menu_sub_saves: '讀取存檔',
+      menu_sub_quit: '離開遊戲',
 
       // 設定頁面 (setting.html)
       title_setting: '診所 - 設定',
