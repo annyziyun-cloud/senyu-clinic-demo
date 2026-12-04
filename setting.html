@@ -264,6 +264,7 @@
   <script>
     (() => {
       const STORAGE_KEY = 'senyu_clinic_settings_v1';
+      const BGM_SESSION_KEY = 'senyu_clinic_bgm_session_v1';
       const TRANSITION_MS = 460;
       const SFX_VOLUME = 0.45;
 
@@ -282,6 +283,7 @@
       let settings = loadSettings();
       let isLeaving = false;
       let statusTimer = null;
+      let hasSeekedBgm = false;
 
       const pageVeil = document.getElementById('pageVeil');
       const backBtn = document.getElementById('backBtn');
@@ -309,30 +311,60 @@
         return ((index % length) + length) % length;
       }
 
+      function readBgmSession() {
+        try {
+          const raw = sessionStorage.getItem(BGM_SESSION_KEY);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function saveBgmSession(isPlaying) {
+        if (!bgmAudio) return;
+        try {
+          const currentTime = Number.isFinite(bgmAudio.currentTime) ? bgmAudio.currentTime : 0;
+          sessionStorage.setItem(BGM_SESSION_KEY, JSON.stringify({
+            currentTime,
+            isPlaying: Boolean(isPlaying),
+            muted: Boolean(settings.bgmMuted),
+            volume: settings.bgmVolume,
+            updatedAt: Date.now()
+          }));
+        } catch (err) {}
+      }
+
       function loadSettings() {
+        let base = { ...DEFAULT_SETTINGS };
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return { ...DEFAULT_SETTINGS };
-          const parsed = JSON.parse(raw);
-          return {
-            bgmVolume: typeof parsed.bgmVolume === 'number' ? parsed.bgmVolume : DEFAULT_SETTINGS.bgmVolume,
-            bgmMuted: Boolean(parsed.bgmMuted),
-            voiceVolume: typeof parsed.voiceVolume === 'number' ? parsed.voiceVolume : DEFAULT_SETTINGS.voiceVolume,
-            voiceMuted: Boolean(parsed.voiceMuted),
-            voiceLangIndex: normalizeIndex(parsed.voiceLangIndex, VOICE_LANG_OPTIONS.length),
-            textLangIndex: normalizeIndex(parsed.textLangIndex, TEXT_LANG_OPTIONS.length)
-          };
-        } catch (err) {
-          return { ...DEFAULT_SETTINGS };
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            base = {
+              bgmVolume: typeof parsed.bgmVolume === 'number' ? parsed.bgmVolume : DEFAULT_SETTINGS.bgmVolume,
+              bgmMuted: Boolean(parsed.bgmMuted),
+              voiceVolume: typeof parsed.voiceVolume === 'number' ? parsed.voiceVolume : DEFAULT_SETTINGS.voiceVolume,
+              voiceMuted: Boolean(parsed.voiceMuted),
+              voiceLangIndex: normalizeIndex(parsed.voiceLangIndex, VOICE_LANG_OPTIONS.length),
+              textLangIndex: normalizeIndex(parsed.textLangIndex, TEXT_LANG_OPTIONS.length)
+            };
+          }
+        } catch (err) {}
+
+        const sessionState = readBgmSession();
+        if (sessionState) {
+          if (typeof sessionState.volume === 'number') base.bgmVolume = sessionState.volume;
+          if (typeof sessionState.muted === 'boolean') base.bgmMuted = sessionState.muted;
         }
+        return base;
       }
 
       function persistSettings() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-        } catch (err) {
-          // 忽略儲存空間受限錯誤
-        }
+        } catch (err) {}
+        saveBgmSession(bgmAudio ? !bgmAudio.paused : !settings.bgmMuted);
       }
 
       function playSfx(audioEl) {
@@ -343,8 +375,43 @@
           audioEl.volume = SFX_VOLUME;
           const p = audioEl.play();
           if (p && typeof p.catch === 'function') p.catch(() => {});
-        } catch (err) {
-          // 忽略音檔尚未準備完成或自動播放限制
+        } catch (err) {}
+      }
+
+      function seekAndPlayContinuedBgm() {
+        if (!bgmAudio) return;
+        const sessionState = readBgmSession();
+        const shouldPlay = !settings.bgmMuted && settings.bgmVolume > 0 &&
+          (!sessionState || sessionState.isPlaying !== false);
+        const effectiveVol = settings.bgmMuted ? 0 : Math.max(0, Math.min(1, settings.bgmVolume / 100));
+        bgmAudio.volume = effectiveVol;
+
+        if (!shouldPlay || effectiveVol === 0) {
+          bgmAudio.pause();
+          return;
+        }
+
+        const applyTimeAndPlay = () => {
+          if (!hasSeekedBgm && sessionState && typeof sessionState.currentTime === 'number' && sessionState.currentTime > 0) {
+            try {
+              const elapsedSec = sessionState.updatedAt ? Math.max(0, (Date.now() - sessionState.updatedAt) / 1000) : 0;
+              const duration = Number.isFinite(bgmAudio.duration) && bgmAudio.duration > 0 ? bgmAudio.duration : 0;
+              const targetTime = duration > 0
+                ? (sessionState.currentTime + elapsedSec) % duration
+                : sessionState.currentTime + elapsedSec;
+              bgmAudio.currentTime = Math.max(0, targetTime);
+              hasSeekedBgm = true;
+            } catch (err) {}
+          }
+          bgmAudio.play().then(() => {
+            saveBgmSession(true);
+          }).catch(() => {});
+        };
+
+        if (bgmAudio.readyState >= 1) {
+          applyTimeAndPlay();
+        } else {
+          bgmAudio.addEventListener('loadedmetadata', applyTimeAndPlay, { once: true });
         }
       }
 
@@ -354,6 +421,9 @@
         bgmAudio.volume = Math.max(0, Math.min(1, effectiveVol));
         if (settings.bgmMuted || effectiveVol === 0) {
           bgmAudio.pause();
+          saveBgmSession(false);
+        } else if (!bgmAudio.paused) {
+          saveBgmSession(true);
         }
       }
 
@@ -429,7 +499,12 @@
 
           if (type === 'bgm') {
             settings.bgmVolume = percent;
-            if (percent > 0) settings.bgmMuted = false;
+            if (percent > 0) {
+              settings.bgmMuted = false;
+              if (bgmAudio && bgmAudio.paused) {
+                bgmAudio.play().then(() => saveBgmSession(true)).catch(() => {});
+              }
+            }
           } else {
             settings.voiceVolume = percent;
             if (percent > 0) settings.voiceMuted = false;
@@ -495,7 +570,7 @@
           if (!settings.bgmMuted && settings.bgmVolume === 0) settings.bgmVolume = 35;
           syncSliderUi('bgm');
           if (!settings.bgmMuted && bgmAudio && bgmAudio.paused) {
-            bgmAudio.play().catch(() => {});
+            bgmAudio.play().then(() => saveBgmSession(true)).catch(() => {});
           }
         });
       }
@@ -565,6 +640,7 @@
           playSfx(sfxClickAudio);
           settings = { ...DEFAULT_SETTINGS };
           syncAllUi();
+          seekAndPlayContinuedBgm();
           persistSettings();
           showStatusMessage('Default restored.');
         });
@@ -584,10 +660,20 @@
         });
       });
 
+      function unlockContinuedBgm() {
+        if (!settings.bgmMuted && settings.bgmVolume > 0 && bgmAudio && bgmAudio.paused) {
+          seekAndPlayContinuedBgm();
+        }
+      }
+      document.addEventListener('pointerdown', unlockContinuedBgm, { once: true });
+      document.addEventListener('keydown', unlockContinuedBgm, { once: true });
+
       function revealPage() {
         isLeaving = false;
+        hasSeekedBgm = false;
         if (backBtn) backBtn.disabled = false;
         syncAllUi();
+        seekAndPlayContinuedBgm();
         if (pageVeil) {
           requestAnimationFrame(() => {
             pageVeil.classList.remove('is-leaving');
@@ -604,6 +690,10 @@
 
       window.addEventListener('pageshow', (event) => {
         if (event.persisted) revealPage();
+      });
+
+      window.addEventListener('pagehide', () => {
+        saveBgmSession(bgmAudio ? !bgmAudio.paused : !settings.bgmMuted);
       });
 
       if (backBtn) {
