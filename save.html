@@ -5,37 +5,635 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Clinic - Saves</title>
   <link rel="stylesheet" href="css/opening.css">
+  <link rel="stylesheet" href="css/save.css">
 </head>
 <body>
+  <!-- 暖米色淡入淡出轉場遮罩 -->
   <div id="pageVeil" class="page-transition-veil" aria-hidden="true"></div>
 
-  <main class="opening-stage">
+  <main class="opening-stage save-stage">
+    <!-- 暮色桌曆背景圖（標準檔名） -->
     <img
       src="assets/images/bg-saves.png"
-      alt="Saves Background"
+      alt="Clinic Appointment and Records Calendar"
       class="opening-bg"
       onerror="this.style.display='none'"
     >
-    <button type="button" id="backBtn" class="bgm-toggle-btn">← Back</button>
+
+    <!-- 返回開場畫面按鈕 -->
+    <button
+      type="button"
+      id="backBtn"
+      class="bgm-toggle-btn"
+      aria-label="Back to Start Screen"
+    >
+      ← Back
+    </button>
+
+    <!-- 月曆日期印章槽位層（2、9、16、23、30 號） -->
+    <section
+      id="calendarStampsLayer"
+      class="calendar-stamps-layer"
+      aria-label="Saved Records Calendar Stamps"
+    ></section>
+
+    <!-- 滑鼠移入印章旁顯示的小提示方框 -->
+    <div id="stampTooltip" class="stamp-tooltip" role="tooltip" hidden></div>
+
+    <!-- 點擊印章後彈出的存檔詳情小視窗 -->
+    <div
+      id="saveDetailBackdrop"
+      class="quit-modal-backdrop save-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="saveDetailTitle"
+      hidden
+    >
+      <div class="quit-modal-card save-detail-card">
+        <div class="save-detail-header">
+          <span id="saveDetailDateBadge" class="save-detail-date-badge">Day 2</span>
+          <h2 id="saveDetailTitle" class="save-detail-title">Save 1 - Director</h2>
+        </div>
+
+        <dl class="save-detail-list">
+          <div class="save-detail-row">
+            <dt>Last Saved</dt>
+            <dd id="saveDetailTime">-</dd>
+          </div>
+          <div class="save-detail-row">
+            <dt>Level</dt>
+            <dd id="saveDetailLevel">-</dd>
+          </div>
+          <div class="save-detail-row">
+            <dt>Progress</dt>
+            <dd id="saveDetailProgress">-</dd>
+          </div>
+        </dl>
+
+        <!-- 刪除前的二次確認區塊 -->
+        <div id="deleteConfirmBar" class="delete-confirm-bar" hidden>
+          <p class="delete-confirm-text">Sure you want to toss this save? You can't undo it!</p>
+          <div class="quit-modal-actions">
+            <button type="button" id="confirmDeleteBtn" class="quit-btn quit-btn-confirm">
+              Yep, Delete
+            </button>
+            <button type="button" id="cancelDeleteBtn" class="quit-btn quit-btn-cancel">
+              Never Mind
+            </button>
+          </div>
+        </div>
+
+        <!-- 視窗底部操作按鈕 -->
+        <div id="saveDetailActions" class="quit-modal-actions save-detail-actions">
+          <button type="button" id="loadSaveBtn" class="quit-btn save-btn-load">
+            Load Game
+          </button>
+          <button type="button" id="deleteSaveBtn" class="quit-btn save-btn-delete">
+            Delete
+          </button>
+          <button type="button" id="closeDetailBtn" class="quit-btn quit-btn-cancel">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
   </main>
 
+  <!-- 背景音樂與木頭機關音效 -->
+  <audio id="openingBgm" src="assets/audio/bgm-opening.mp3" loop preload="auto"></audio>
+  <audio id="sfxHover" src="assets/audio/sfx-hover.mp3" preload="auto"></audio>
+  <audio id="sfxClick" src="assets/audio/sfx-click.mp3" preload="auto"></audio>
+
   <script>
-    const pageVeil = document.getElementById('pageVeil');
-    const backBtn = document.getElementById('backBtn');
+    // 印章圖片載入失敗時的備援顯示
+    function handleStampImgFallback(imgEl) {
+      if (!imgEl || !imgEl.parentElement) return;
+      imgEl.style.display = 'none';
+      if (imgEl.parentElement.querySelector('.stamp-fallback-disc')) return;
+      const disc = document.createElement('span');
+      disc.className = 'stamp-fallback-disc';
+      disc.textContent = 'OK';
+      imgEl.parentElement.appendChild(disc);
+    }
+  </script>
 
-    window.addEventListener('DOMContentLoaded', () => {
-      requestAnimationFrame(() => {
-        pageVeil.classList.add('is-revealed');
+  <script>
+    (() => {
+      // =========================================
+      // 常數與預設設定
+      // =========================================
+      const SAVE_STORAGE_KEY = 'senyu_clinic_saves_v1';
+      const ACTIVE_SAVE_KEY = 'senyu_clinic_active_save_v1';
+      const SETTINGS_STORAGE_KEY = 'senyu_clinic_settings_v1';
+      const BGM_SESSION_KEY = 'senyu_clinic_bgm_session_v1';
+      const DEFAULT_BGM_VOLUME = 0.35;
+      const SFX_VOLUME = 0.45;
+      const TRANSITION_MS = 460;
+      const MAX_SAVES = 5;
+
+      // 五個印章在月曆上的座標（可依實際畫面微調 left / top 百分比）
+      const CALENDAR_DAYS = [
+        { day: 2,  left: '37.2%', top: '34.8%' },
+        { day: 9,  left: '38.8%', top: '46.2%' },
+        { day: 16, left: '40.5%', top: '57.6%' },
+        { day: 23, left: '42.3%', top: '69.2%' },
+        { day: 30, left: '44.2%', top: '80.8%' }
+      ];
+
+      // 首次開啟時的測試假資料（最多 5 筆）
+      const INITIAL_DEMO_SAVES = [
+        {
+          id: 'slot-2',
+          day: 2,
+          slotNumber: 1,
+          directorName: 'Anny',
+          savedAt: '2026-12-01 20:15',
+          level: 'Lv. 2',
+          months: 1,
+          runs: 1
+        },
+        {
+          id: 'slot-9',
+          day: 9,
+          slotNumber: 2,
+          directorName: 'Anny',
+          savedAt: '2026-12-03 22:40',
+          level: 'Lv. 4',
+          months: 2,
+          runs: 1
+        },
+        {
+          id: 'slot-16',
+          day: 16,
+          slotNumber: 3,
+          directorName: 'Anny',
+          savedAt: '2026-12-04 23:10',
+          level: 'Lv. 6',
+          months: 4,
+          runs: 2
+        }
+      ];
+
+      let saves = loadSaves();
+      let selectedDay = null;
+      let isLeaving = false;
+      let modalCloseTimer = null;
+      let hasSeekedBgm = false;
+
+      // =========================================
+      // DOM 元素取得
+      // =========================================
+      const pageVeil = document.getElementById('pageVeil');
+      const backBtn = document.getElementById('backBtn');
+      const stampsLayer = document.getElementById('calendarStampsLayer');
+      const stampTooltip = document.getElementById('stampTooltip');
+
+      const saveDetailBackdrop = document.getElementById('saveDetailBackdrop');
+      const saveDetailDateBadge = document.getElementById('saveDetailDateBadge');
+      const saveDetailTitle = document.getElementById('saveDetailTitle');
+      const saveDetailTime = document.getElementById('saveDetailTime');
+      const saveDetailLevel = document.getElementById('saveDetailLevel');
+      const saveDetailProgress = document.getElementById('saveDetailProgress');
+      const deleteConfirmBar = document.getElementById('deleteConfirmBar');
+      const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+      const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+      const saveDetailActions = document.getElementById('saveDetailActions');
+      const loadSaveBtn = document.getElementById('loadSaveBtn');
+      const deleteSaveBtn = document.getElementById('deleteSaveBtn');
+      const closeDetailBtn = document.getElementById('closeDetailBtn');
+
+      const bgmAudio = document.getElementById('openingBgm');
+      const sfxHoverAudio = document.getElementById('sfxHover');
+      const sfxClickAudio = document.getElementById('sfxClick');
+
+      // =========================================
+      // 存檔資料讀寫與格式化
+      // =========================================
+      function normalizeSaves(list) {
+        if (!Array.isArray(list)) return [];
+        const validDays = new Set(CALENDAR_DAYS.map((d) => d.day));
+        return list
+          .filter((item) => item && validDays.has(Number(item.day)))
+          .slice(0, MAX_SAVES)
+          .map((item, idx) => ({
+            id: item.id || `slot-${item.day}`,
+            day: Number(item.day),
+            slotNumber: Number.isInteger(item.slotNumber) ? item.slotNumber : idx + 1,
+            directorName: String(item.directorName || 'Director').trim() || 'Director',
+            savedAt: String(item.savedAt || 'Unknown'),
+            level: String(item.level || 'Lv. 1'),
+            months: Number.isFinite(Number(item.months)) ? Number(item.months) : 1,
+            runs: Number.isFinite(Number(item.runs)) ? Number(item.runs) : 1
+          }));
+      }
+
+      function loadSaves() {
+        try {
+          const raw = localStorage.getItem(SAVE_STORAGE_KEY);
+          if (raw === null) {
+            const seeded = INITIAL_DEMO_SAVES.slice(0, MAX_SAVES);
+            localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(seeded));
+            return seeded;
+          }
+          return normalizeSaves(JSON.parse(raw));
+        } catch (err) {
+          return INITIAL_DEMO_SAVES.slice(0, MAX_SAVES);
+        }
+      }
+
+      function persistSaves() {
+        try {
+          localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(saves));
+        } catch (err) {}
+      }
+
+      function getSaveByDay(day) {
+        return saves.find((s) => s.day === day) || null;
+      }
+
+      function getDisplaySlotNumber(saveItem, index) {
+        const num = Number(saveItem.slotNumber);
+        if (Number.isInteger(num) && num >= 1 && num <= MAX_SAVES) return num;
+        return index + 1;
+      }
+
+      function formatStampHoverLabel(saveItem, index) {
+        const slotNum = getDisplaySlotNumber(saveItem, index);
+        return `Save ${slotNum} - Director ${saveItem.directorName}`;
+      }
+
+      function formatProgressText(months, runs) {
+        const monthText = months === 1 ? '1 month in' : `${months} months in`;
+        return `${monthText} · Run ${runs}`;
+      }
+
+      // =========================================
+      // 音效與跨頁 BGM 連續播放控制
+      // =========================================
+      function playSfx(audioEl) {
+        if (!audioEl || typeof audioEl.play !== 'function') return;
+        try {
+          audioEl.pause();
+          audioEl.currentTime = 0;
+          audioEl.volume = SFX_VOLUME;
+          const p = audioEl.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (err) {}
+      }
+
+      function getBgmPrefs() {
+        let vol = DEFAULT_BGM_VOLUME;
+        let muted = false;
+        try {
+          const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (typeof parsed.bgmVolume === 'number') vol = Math.max(0, Math.min(1, parsed.bgmVolume / 100));
+            if (typeof parsed.bgmMuted === 'boolean') muted = parsed.bgmMuted;
+          }
+        } catch (err) {}
+        try {
+          const sRaw = sessionStorage.getItem(BGM_SESSION_KEY);
+          if (sRaw) {
+            const s = JSON.parse(sRaw);
+            if (typeof s.volume === 'number') vol = Math.max(0, Math.min(1, s.volume / 100));
+            if (typeof s.muted === 'boolean') muted = s.muted;
+          }
+        } catch (err) {}
+        return { vol, muted };
+      }
+
+      function readBgmSession() {
+        try {
+          const raw = sessionStorage.getItem(BGM_SESSION_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function saveBgmSession(isPlaying) {
+        if (!bgmAudio) return;
+        const { vol, muted } = getBgmPrefs();
+        try {
+          sessionStorage.setItem(BGM_SESSION_KEY, JSON.stringify({
+            currentTime: Number.isFinite(bgmAudio.currentTime) ? bgmAudio.currentTime : 0,
+            isPlaying: Boolean(isPlaying),
+            muted: Boolean(muted),
+            volume: Math.round(vol * 100),
+            updatedAt: Date.now()
+          }));
+        } catch (err) {}
+      }
+
+      function seekAndPlayContinuedBgm() {
+        if (!bgmAudio) return;
+        const { vol, muted } = getBgmPrefs();
+        const sessionState = readBgmSession();
+        const shouldPlay = !muted && vol > 0 && (!sessionState || sessionState.isPlaying !== false);
+        bgmAudio.volume = muted ? 0 : vol;
+
+        if (!shouldPlay || vol === 0) {
+          bgmAudio.pause();
+          return;
+        }
+
+        const applyTimeAndPlay = () => {
+          if (!hasSeekedBgm && sessionState && typeof sessionState.currentTime === 'number' && sessionState.currentTime > 0) {
+            try {
+              const elapsedSec = sessionState.updatedAt
+                ? Math.max(0, (Date.now() - sessionState.updatedAt) / 1000)
+                : 0;
+              const duration = Number.isFinite(bgmAudio.duration) && bgmAudio.duration > 0 ? bgmAudio.duration : 0;
+              const targetTime = duration > 0
+                ? (sessionState.currentTime + elapsedSec) % duration
+                : sessionState.currentTime + elapsedSec;
+              bgmAudio.currentTime = Math.max(0, targetTime);
+              hasSeekedBgm = true;
+            } catch (err) {}
+          }
+          bgmAudio.play().then(() => saveBgmSession(true)).catch(() => {});
+        };
+
+        if (bgmAudio.readyState >= 1) {
+          applyTimeAndPlay();
+        } else {
+          bgmAudio.addEventListener('loadedmetadata', applyTimeAndPlay, { once: true });
+        }
+      }
+
+      // =========================================
+      // Hover 小提示方框定位
+      // =========================================
+      function positionTooltipNearElement(el) {
+        if (!el || !stampTooltip) return;
+        const rect = el.getBoundingClientRect();
+        stampTooltip.hidden = false;
+        const tipRect = stampTooltip.getBoundingClientRect();
+        let left = rect.right + 10;
+        let top = rect.top + rect.height / 2 - tipRect.height / 2;
+
+        // 若右側空間不足則改顯示在左側
+        if (left + tipRect.width > window.innerWidth - 16) {
+          left = rect.left - tipRect.width - 10;
+        }
+        top = Math.max(12, Math.min(window.innerHeight - tipRect.height - 12, top));
+
+        stampTooltip.style.left = `${left}px`;
+        stampTooltip.style.top = `${top}px`;
+      }
+
+      function hideTooltip() {
+        if (!stampTooltip) return;
+        stampTooltip.hidden = true;
+      }
+
+      // =========================================
+      // 渲染月曆上的五個印章槽位
+      // =========================================
+      function renderCalendarStamps() {
+        if (!stampsLayer) return;
+        stampsLayer.innerHTML = '';
+
+        CALENDAR_DAYS.forEach((slotConfig) => {
+          const saveIndex = saves.findIndex((s) => s.day === slotConfig.day);
+          const saveItem = saveIndex >= 0 ? saves[saveIndex] : null;
+          const hasSave = Boolean(saveItem);
+          const hoverText = hasSave ? formatStampHoverLabel(saveItem, saveIndex) : '';
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `calendar-stamp-btn ${hasSave ? 'has-save' : 'is-empty'}`;
+          btn.style.left = slotConfig.left;
+          btn.style.top = slotConfig.top;
+          btn.dataset.day = String(slotConfig.day);
+          btn.setAttribute(
+            'aria-label',
+            hasSave ? `${hoverText}, Day ${slotConfig.day}` : `Day ${slotConfig.day}, Empty Slot`
+          );
+
+          const img = document.createElement('img');
+          img.src = 'assets/images/clinic-stamp.png';
+          img.alt = '';
+          img.className = 'calendar-stamp-img';
+          img.onerror = () => handleStampImgFallback(img);
+
+          const caption = document.createElement('span');
+          caption.className = 'stamp-mini-caption';
+          caption.textContent = hasSave ? `Save ${getDisplaySlotNumber(saveItem, saveIndex)}` : `${slotConfig.day}`;
+
+          btn.appendChild(img);
+          btn.appendChild(caption);
+
+          btn.addEventListener('pointerenter', () => {
+            playSfx(sfxHoverAudio);
+            if (hasSave && stampTooltip) {
+              stampTooltip.textContent = hoverText;
+              positionTooltipNearElement(btn);
+            } else {
+              hideTooltip();
+            }
+          });
+
+          btn.addEventListener('pointerleave', hideTooltip);
+
+          btn.addEventListener('click', () => {
+            playSfx(sfxClickAudio);
+            hideTooltip();
+            if (!hasSave) return;
+            openSaveDetailModal(slotConfig.day);
+          });
+
+          stampsLayer.appendChild(btn);
+        });
+      }
+
+      // =========================================
+      // 存檔詳情小視窗控制
+      // =========================================
+      function openSaveDetailModal(day) {
+        const saveIndex = saves.findIndex((s) => s.day === day);
+        const saveItem = saveIndex >= 0 ? saves[saveIndex] : null;
+        if (!saveItem || !saveDetailBackdrop) return;
+
+        if (modalCloseTimer) {
+          clearTimeout(modalCloseTimer);
+          modalCloseTimer = null;
+        }
+
+        selectedDay = day;
+        const slotNum = getDisplaySlotNumber(saveItem, saveIndex);
+
+        saveDetailDateBadge.textContent = `Day ${saveItem.day}`;
+        saveDetailTitle.textContent = `Save ${slotNum} - Director ${saveItem.directorName}`;
+        saveDetailTime.textContent = saveItem.savedAt;
+        saveDetailLevel.textContent = saveItem.level;
+        saveDetailProgress.textContent = formatProgressText(saveItem.months, saveItem.runs);
+
+        deleteConfirmBar.hidden = true;
+        saveDetailActions.hidden = false;
+
+        saveDetailBackdrop.hidden = false;
+        requestAnimationFrame(() => {
+          saveDetailBackdrop.classList.add('is-open');
+        });
+        loadSaveBtn.focus();
+      }
+
+      function closeSaveDetailModal() {
+        if (!saveDetailBackdrop) return;
+        saveDetailBackdrop.classList.remove('is-open');
+        selectedDay = null;
+        modalCloseTimer = setTimeout(() => {
+          saveDetailBackdrop.hidden = true;
+          deleteConfirmBar.hidden = true;
+          saveDetailActions.hidden = false;
+          modalCloseTimer = null;
+        }, 260);
+      }
+
+      // 按鈕移入音效綁定
+      [loadSaveBtn, deleteSaveBtn, closeDetailBtn, confirmDeleteBtn, cancelDeleteBtn].forEach((btn) => {
+        if (!btn) return;
+        btn.addEventListener('pointerenter', () => playSfx(sfxHoverAudio));
       });
-    });
 
-    backBtn.addEventListener('click', () => {
-      pageVeil.classList.remove('is-revealed');
-      pageVeil.classList.add('is-leaving');
-      setTimeout(() => {
-        window.location.href = 'opening.html';
-      }, 460);
-    });
+      // 讀取存檔並進入遊戲
+      loadSaveBtn.addEventListener('click', () => {
+        if (selectedDay === null || isLeaving) return;
+        const saveItem = getSaveByDay(selectedDay);
+        if (!saveItem) return;
+
+        playSfx(sfxClickAudio);
+        try {
+          localStorage.setItem(ACTIVE_SAVE_KEY, JSON.stringify(saveItem));
+        } catch (err) {}
+
+        document.body.classList.add('is-loading');
+        closeSaveDetailModal();
+        isLeaving = true;
+
+        if (pageVeil) {
+          pageVeil.classList.remove('is-revealed');
+          pageVeil.classList.add('is-leaving');
+        }
+
+        setTimeout(() => {
+          window.location.href = 'new.html';
+        }, TRANSITION_MS);
+      });
+
+      // 刪除流程：先展開確認列，確認後才刪除
+      deleteSaveBtn.addEventListener('click', () => {
+        playSfx(sfxClickAudio);
+        deleteConfirmBar.hidden = false;
+        saveDetailActions.hidden = true;
+        cancelDeleteBtn.focus();
+      });
+
+      cancelDeleteBtn.addEventListener('click', () => {
+        playSfx(sfxClickAudio);
+        deleteConfirmBar.hidden = true;
+        saveDetailActions.hidden = false;
+        deleteSaveBtn.focus();
+      });
+
+      confirmDeleteBtn.addEventListener('click', () => {
+        if (selectedDay === null) return;
+        playSfx(sfxClickAudio);
+        saves = saves.filter((s) => s.day !== selectedDay);
+        persistSaves();
+        renderCalendarStamps();
+        closeSaveDetailModal();
+      });
+
+      closeDetailBtn.addEventListener('click', () => {
+        playSfx(sfxClickAudio);
+        closeSaveDetailModal();
+      });
+
+      saveDetailBackdrop.addEventListener('click', (e) => {
+        if (e.target === saveDetailBackdrop) {
+          playSfx(sfxClickAudio);
+          closeSaveDetailModal();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && saveDetailBackdrop && !saveDetailBackdrop.hidden) {
+          playSfx(sfxClickAudio);
+          closeSaveDetailModal();
+        }
+      });
+
+      // =========================================
+      // 頁面揭開、音效解鎖與返回跳轉
+      // =========================================
+      function unlockContinuedBgm() {
+        const { vol, muted } = getBgmPrefs();
+        if (!muted && vol > 0 && bgmAudio && bgmAudio.paused) {
+          seekAndPlayContinuedBgm();
+        }
+      }
+      document.addEventListener('pointerdown', unlockContinuedBgm, { once: true });
+      document.addEventListener('keydown', unlockContinuedBgm, { once: true });
+
+      function revealPage() {
+        isLeaving = false;
+        hasSeekedBgm = false;
+        document.body.classList.remove('is-loading', 'is-dragging');
+        if (backBtn) backBtn.disabled = false;
+        renderCalendarStamps();
+        seekAndPlayContinuedBgm();
+        if (pageVeil) {
+          requestAnimationFrame(() => {
+            pageVeil.classList.remove('is-leaving');
+            pageVeil.classList.add('is-revealed');
+          });
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', revealPage);
+      } else {
+        revealPage();
+      }
+
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) revealPage();
+      });
+
+      window.addEventListener('pagehide', () => {
+        saveBgmSession(bgmAudio ? !bgmAudio.paused : false);
+      });
+
+      if (backBtn) {
+        backBtn.addEventListener('pointerenter', () => playSfx(sfxHoverAudio));
+        backBtn.addEventListener('click', () => {
+          if (isLeaving) return;
+          isLeaving = true;
+          backBtn.disabled = true;
+          hideTooltip();
+          playSfx(sfxClickAudio);
+          saveBgmSession(bgmAudio ? !bgmAudio.paused : false);
+
+          if (pageVeil) {
+            pageVeil.classList.remove('is-revealed');
+            pageVeil.classList.add('is-leaving');
+          }
+          setTimeout(() => {
+            window.location.href = 'opening.html';
+          }, TRANSITION_MS);
+        });
+      }
+
+      // 游標狀態切換輔助函式
+      window.setCursorState = function (state) {
+        document.body.classList.remove('is-loading', 'is-dragging');
+        if (state === 'loading') document.body.classList.add('is-loading');
+        else if (state === 'dragging') document.body.classList.add('is-dragging');
+      };
+    })();
   </script>
 </body>
 </html>
