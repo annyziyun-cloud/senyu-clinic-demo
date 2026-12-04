@@ -26,6 +26,7 @@
       id="backBtn"
       class="bgm-toggle-btn"
       aria-label="Back to Start Screen"
+      data-i18n="back_btn"
     >
       ← Back
     </button>
@@ -51,33 +52,45 @@
     >
       <div class="quit-modal-card save-detail-card">
         <div class="save-detail-header">
-          <span id="saveDetailDateBadge" class="save-detail-date-badge">Day 2</span>
-          <h2 id="saveDetailTitle" class="save-detail-title">Save 1 - Director</h2>
+          <span id="saveDetailDateBadge" class="save-detail-date-badge">Save 1</span>
+          <h2 id="saveDetailTitle" class="save-detail-title">Director</h2>
         </div>
 
         <dl class="save-detail-list">
           <div class="save-detail-row">
-            <dt>Last Saved</dt>
+            <dt data-i18n="save_last_saved">Last Saved</dt>
             <dd id="saveDetailTime">-</dd>
           </div>
           <div class="save-detail-row">
-            <dt>Level</dt>
+            <dt data-i18n="save_level">Level</dt>
             <dd id="saveDetailLevel">-</dd>
           </div>
           <div class="save-detail-row">
-            <dt>Progress</dt>
+            <dt data-i18n="save_progress">Progress</dt>
             <dd id="saveDetailProgress">-</dd>
           </div>
         </dl>
 
         <!-- 刪除前的二次確認區塊 -->
         <div id="deleteConfirmBar" class="delete-confirm-bar" hidden>
-          <p class="delete-confirm-text">Sure you want to toss this save? You can't undo it!</p>
+          <p class="delete-confirm-text" data-i18n="save_delete_confirm_msg">
+            Sure you want to toss this save? You can't undo it!
+          </p>
           <div class="quit-modal-actions">
-            <button type="button" id="confirmDeleteBtn" class="quit-btn quit-btn-confirm">
+            <button
+              type="button"
+              id="confirmDeleteBtn"
+              class="quit-btn quit-btn-confirm"
+              data-i18n="save_delete_yes"
+            >
               Yep, Delete
             </button>
-            <button type="button" id="cancelDeleteBtn" class="quit-btn quit-btn-cancel">
+            <button
+              type="button"
+              id="cancelDeleteBtn"
+              class="quit-btn quit-btn-cancel"
+              data-i18n="save_delete_no"
+            >
               Never Mind
             </button>
           </div>
@@ -85,13 +98,28 @@
 
         <!-- 視窗底部操作按鈕 -->
         <div id="saveDetailActions" class="quit-modal-actions save-detail-actions">
-          <button type="button" id="loadSaveBtn" class="quit-btn save-btn-load">
+          <button
+            type="button"
+            id="loadSaveBtn"
+            class="quit-btn save-btn-load"
+            data-i18n="save_load_btn"
+          >
             Load Game
           </button>
-          <button type="button" id="deleteSaveBtn" class="quit-btn save-btn-delete">
+          <button
+            type="button"
+            id="deleteSaveBtn"
+            class="quit-btn save-btn-delete"
+            data-i18n="save_delete_btn"
+          >
             Delete
           </button>
-          <button type="button" id="closeDetailBtn" class="quit-btn quit-btn-cancel">
+          <button
+            type="button"
+            id="closeDetailBtn"
+            class="quit-btn quit-btn-cancel"
+            data-i18n="close_btn"
+          >
             Close
           </button>
         </div>
@@ -103,6 +131,9 @@
   <audio id="openingBgm" src="assets/audio/bgm-opening.mp3" loop preload="auto"></audio>
   <audio id="sfxHover" src="assets/audio/sfx-hover.mp3" preload="auto"></audio>
   <audio id="sfxClick" src="assets/audio/sfx-click.mp3" preload="auto"></audio>
+
+  <!-- 引入多語系字典 -->
+  <script src="js/lang.js"></script>
 
   <script>
     (() => {
@@ -194,6 +225,23 @@
       const sfxClickAudio = document.getElementById('sfxClick');
 
       // =========================================
+      // 多語系輔助函式
+      // =========================================
+      function t(key, params = {}) {
+        if (window.ClinicI18n && typeof window.ClinicI18n.t === 'function') {
+          return window.ClinicI18n.t(key, params);
+        }
+        return key;
+      }
+
+      function applyPageLanguage() {
+        if (window.ClinicI18n && typeof window.ClinicI18n.applyTranslations === 'function') {
+          window.ClinicI18n.applyTranslations();
+        }
+        document.title = t('title_save');
+      }
+
+      // =========================================
       // 印章圖片載入失敗備援
       // =========================================
       function handleStampImgFallback(imgEl) {
@@ -259,12 +307,14 @@
 
       function formatStampHoverLabel(saveItem, index) {
         const slotNum = getDisplaySlotNumber(saveItem, index);
-        return `Save ${slotNum} - Director ${saveItem.directorName}`;
+        return t('save_hover_label', { n: slotNum, name: saveItem.directorName });
       }
 
       function formatProgressText(months, runs) {
-        const monthText = months === 1 ? '1 month in' : `${months} months in`;
-        return `${monthText} · Run ${runs}`;
+        if (months === 1) {
+          return t('save_progress_one', { runs });
+        }
+        return t('save_progress_other', { months, runs });
       }
 
       // =========================================
@@ -420,7 +470,9 @@
 
           const caption = document.createElement('span');
           caption.className = 'stamp-mini-caption';
-          caption.textContent = hasSave ? `Save ${getDisplaySlotNumber(saveItem, saveIndex)}` : `${slotConfig.day}`;
+          caption.textContent = hasSave
+            ? t('save_slot_badge', { n: getDisplaySlotNumber(saveItem, saveIndex) })
+            : `${slotConfig.day}`;
 
           btn.appendChild(img);
           btn.appendChild(caption);
@@ -464,11 +516,17 @@
         selectedDay = day;
         const slotNum = getDisplaySlotNumber(saveItem, saveIndex);
 
-        if (saveDetailDateBadge) saveDetailDateBadge.textContent = `Save ${slotNum}`;
-        if (saveDetailTitle) saveDetailTitle.textContent = `${saveItem.directorName} Director`;
+        if (saveDetailDateBadge) {
+          saveDetailDateBadge.textContent = t('save_slot_badge', { n: slotNum });
+        }
+        if (saveDetailTitle) {
+          saveDetailTitle.textContent = t('save_director_title', { name: saveItem.directorName });
+        }
         if (saveDetailTime) saveDetailTime.textContent = saveItem.savedAt;
         if (saveDetailLevel) saveDetailLevel.textContent = saveItem.level;
-        if (saveDetailProgress) saveDetailProgress.textContent = formatProgressText(saveItem.months, saveItem.runs);
+        if (saveDetailProgress) {
+          saveDetailProgress.textContent = formatProgressText(saveItem.months, saveItem.runs);
+        }
 
         if (deleteConfirmBar) deleteConfirmBar.hidden = true;
         if (saveDetailActions) saveDetailActions.hidden = false;
@@ -595,6 +653,7 @@
         hasSeekedBgm = false;
         document.body.classList.remove('is-loading', 'is-dragging');
         if (backBtn) backBtn.disabled = false;
+        applyPageLanguage();
         renderCalendarStamps();
         seekAndPlayContinuedBgm();
         if (pageVeil) {
