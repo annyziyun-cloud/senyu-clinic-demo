@@ -230,7 +230,7 @@ body.is-dragging .slider-knob-img {
    ========================================= */
 .settings-footer {
   position: absolute;
-  bottom: clamp(84px, 14.5vh, 140px);
+  bottom: clamp(84px, 18vh, 140px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 5;
