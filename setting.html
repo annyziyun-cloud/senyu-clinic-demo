@@ -15,7 +15,7 @@
     <!-- 攤開的手繪病歷冊／草稿本背景 -->
     <img
       src="assets/images/bg-settings.png"
-      alt="Senyu ENT Clinic Settings Notebook Background"
+      alt="Clinic Settings Notebook Background"
       class="opening-bg"
       onerror="this.style.display='none'"
     >
@@ -26,6 +26,7 @@
       id="backBtn"
       class="bgm-toggle-btn"
       aria-label="Back to Start Screen"
+      data-i18n="back_btn"
     >
       ← Back
     </button>
@@ -34,12 +35,12 @@
     <section class="settings-book" aria-label="Game Settings">
       <!-- 左頁：Audio -->
       <div class="settings-page settings-page-left">
-        <h1 class="settings-heading">Audio</h1>
+        <h1 class="settings-heading" data-i18n="setting_audio">Audio</h1>
 
         <!-- Music / BGM Volume -->
         <div class="setting-item" data-setting="bgm">
           <div class="setting-header">
-            <span id="bgmLabel" class="setting-label">Music / BGM Volume</span>
+            <span id="bgmLabel" class="setting-label" data-i18n="setting_bgm_vol">Music / BGM Volume</span>
             <span id="bgmValueText" class="setting-value">35%</span>
           </div>
           <div class="slider-row">
@@ -93,7 +94,7 @@
         <!-- Voiceover / Narration Volume -->
         <div class="setting-item" data-setting="voice">
           <div class="setting-header">
-            <span id="voiceLabel" class="setting-label">Voiceover / Narration Volume</span>
+            <span id="voiceLabel" class="setting-label" data-i18n="setting_voice_vol">Voiceover / Narration Volume</span>
             <span id="voiceValueText" class="setting-value">80%</span>
           </div>
           <div class="slider-row">
@@ -147,12 +148,12 @@
 
       <!-- 右頁：Language -->
       <div class="settings-page settings-page-right">
-        <h2 class="settings-heading">Language</h2>
+        <h2 class="settings-heading" data-i18n="setting_language">Language</h2>
 
         <!-- Voiceover / Narration Language -->
         <div class="setting-item">
           <div class="setting-header">
-            <span class="setting-label">Voiceover / Narration</span>
+            <span class="setting-label" data-i18n="setting_voice_lang">Voiceover / Narration</span>
           </div>
           <div class="cycle-control">
             <button
@@ -186,7 +187,7 @@
         <!-- Text / Subtitle Language -->
         <div class="setting-item">
           <div class="setting-header">
-            <span class="setting-label">Text / Subtitle</span>
+            <span class="setting-label" data-i18n="setting_text_lang">Text / Subtitle</span>
           </div>
           <div class="cycle-control">
             <button
@@ -221,12 +222,22 @@
 
     <!-- 底部操作列 -->
     <footer class="settings-footer" aria-label="Settings Actions">
-      <button type="button" id="resetSettingsBtn" class="setting-action-btn setting-btn-reset">
+      <button
+        type="button"
+        id="resetSettingsBtn"
+        class="setting-action-btn setting-btn-reset"
+        data-i18n="setting_reset"
+      >
         Reset to Default
       </button>
 
       <div class="save-action-group">
-        <button type="button" id="saveSettingsBtn" class="setting-action-btn setting-btn-save">
+        <button
+          type="button"
+          id="saveSettingsBtn"
+          class="setting-action-btn setting-btn-save"
+          data-i18n="setting_save"
+        >
           Save Settings
         </button>
         <span id="saveStatusText" class="save-status-text" aria-live="polite"></span>
@@ -234,14 +245,18 @@
     </footer>
   </main>
 
+  <!-- 背景音樂與木頭機關音效 -->
   <audio id="openingBgm" src="assets/audio/bgm-opening.mp3" loop preload="auto"></audio>
   <audio id="sfxHover" src="assets/audio/sfx-hover.mp3" preload="auto"></audio>
   <audio id="sfxClick" src="assets/audio/sfx-click.mp3" preload="auto"></audio>
 
+  <!-- 引入多語系字典 -->
+  <script src="js/lang.js"></script>
+
   <script>
+    // 圖示與滑塊圖片載入失敗時的備援處理
     function handleIconFallback(imgEl, text) {
       if (!imgEl || !imgEl.parentElement) return;
-      const parent = imgEl.parentElement;
       const span = document.createElement('span');
       span.className = 'fallback-glyph';
       span.textContent = text;
@@ -263,6 +278,9 @@
 
   <script>
     (() => {
+      // =========================================
+      // 常數與預設設定
+      // =========================================
       const STORAGE_KEY = 'senyu_clinic_settings_v1';
       const BGM_SESSION_KEY = 'senyu_clinic_bgm_session_v1';
       const TRANSITION_MS = 460;
@@ -277,14 +295,19 @@
         textLangIndex: 0
       };
 
-      const VOICE_LANG_OPTIONS = ['English', '中文', 'Off'];
-      const TEXT_LANG_OPTIONS = ['English', '中文'];
+      // 對應 js/lang.js 內的翻譯代號
+      const VOICE_LANG_KEYS = ['opt_lang_en', 'opt_lang_zh', 'opt_lang_off'];
+      const TEXT_LANG_KEYS = ['opt_lang_en', 'opt_lang_zh'];
+      const LANG_CODES = ['en', 'zh'];
 
       let settings = loadSettings();
       let isLeaving = false;
       let statusTimer = null;
       let hasSeekedBgm = false;
 
+      // =========================================
+      // DOM 元素取得
+      // =========================================
       const pageVeil = document.getElementById('pageVeil');
       const backBtn = document.getElementById('backBtn');
       const bgmAudio = document.getElementById('openingBgm');
@@ -306,6 +329,32 @@
       const saveSettingsBtn = document.getElementById('saveSettingsBtn');
       const saveStatusText = document.getElementById('saveStatusText');
 
+      // =========================================
+      // 多語系輔助函式（支援即時預覽切換）
+      // =========================================
+      function getPreviewLangCode() {
+        return LANG_CODES[settings.textLangIndex] || 'en';
+      }
+
+      function t(key, params = {}) {
+        const langCode = getPreviewLangCode();
+        if (window.ClinicI18n && typeof window.ClinicI18n.t === 'function') {
+          return window.ClinicI18n.t(key, params, langCode);
+        }
+        return key;
+      }
+
+      function applyPageLanguage() {
+        const langCode = getPreviewLangCode();
+        if (window.ClinicI18n && typeof window.ClinicI18n.applyTranslations === 'function') {
+          window.ClinicI18n.applyTranslations(langCode);
+        }
+        document.title = t('title_setting');
+      }
+
+      // =========================================
+      // 設定讀寫與跨頁 BGM 記憶
+      // =========================================
       function normalizeIndex(index, length) {
         if (!Number.isInteger(index) || length <= 0) return 0;
         return ((index % length) + length) % length;
@@ -314,8 +363,7 @@
       function readBgmSession() {
         try {
           const raw = sessionStorage.getItem(BGM_SESSION_KEY);
-          if (!raw) return null;
-          return JSON.parse(raw);
+          return raw ? JSON.parse(raw) : null;
         } catch (err) {
           return null;
         }
@@ -346,8 +394,8 @@
               bgmMuted: Boolean(parsed.bgmMuted),
               voiceVolume: typeof parsed.voiceVolume === 'number' ? parsed.voiceVolume : DEFAULT_SETTINGS.voiceVolume,
               voiceMuted: Boolean(parsed.voiceMuted),
-              voiceLangIndex: normalizeIndex(parsed.voiceLangIndex, VOICE_LANG_OPTIONS.length),
-              textLangIndex: normalizeIndex(parsed.textLangIndex, TEXT_LANG_OPTIONS.length)
+              voiceLangIndex: normalizeIndex(parsed.voiceLangIndex, VOICE_LANG_KEYS.length),
+              textLangIndex: normalizeIndex(parsed.textLangIndex, TEXT_LANG_KEYS.length)
             };
           }
         } catch (err) {}
@@ -367,6 +415,9 @@
         saveBgmSession(bgmAudio ? !bgmAudio.paused : !settings.bgmMuted);
       }
 
+      // =========================================
+      // 音效與 BGM 播放控制
+      // =========================================
       function playSfx(audioEl) {
         if (!audioEl || typeof audioEl.play !== 'function') return;
         try {
@@ -427,6 +478,9 @@
         }
       }
 
+      // =========================================
+      // UI 同步與滑桿拖曳邏輯
+      // =========================================
       function getActiveKnob(isBgm) {
         const knobId = isBgm ? 'bgmKnobImg' : 'voiceKnobImg';
         const sliderEl = isBgm ? bgmSliderEl : voiceSliderEl;
@@ -475,10 +529,13 @@
       }
 
       function syncLanguageUi() {
-        settings.voiceLangIndex = normalizeIndex(settings.voiceLangIndex, VOICE_LANG_OPTIONS.length);
-        settings.textLangIndex = normalizeIndex(settings.textLangIndex, TEXT_LANG_OPTIONS.length);
-        if (voiceLangValue) voiceLangValue.textContent = VOICE_LANG_OPTIONS[settings.voiceLangIndex];
-        if (textLangValue) textLangValue.textContent = TEXT_LANG_OPTIONS[settings.textLangIndex];
+        settings.voiceLangIndex = normalizeIndex(settings.voiceLangIndex, VOICE_LANG_KEYS.length);
+        settings.textLangIndex = normalizeIndex(settings.textLangIndex, TEXT_LANG_KEYS.length);
+
+        applyPageLanguage();
+
+        if (voiceLangValue) voiceLangValue.textContent = t(VOICE_LANG_KEYS[settings.voiceLangIndex]);
+        if (textLangValue) textLangValue.textContent = t(TEXT_LANG_KEYS[settings.textLangIndex]);
       }
 
       function syncAllUi() {
@@ -563,6 +620,9 @@
       bindSliderDrag(bgmSliderEl, 'bgm');
       bindSliderDrag(voiceSliderEl, 'voice');
 
+      // =========================================
+      // 按鈕事件綁定
+      // =========================================
       if (bgmMuteBtn) {
         bgmMuteBtn.addEventListener('click', () => {
           playSfx(sfxClickAudio);
@@ -596,7 +656,7 @@
       if (voiceLangPrev) {
         voiceLangPrev.addEventListener('click', () => {
           playSfx(sfxClickAudio);
-          settings.voiceLangIndex = cycleOption(settings.voiceLangIndex, VOICE_LANG_OPTIONS.length, -1);
+          settings.voiceLangIndex = cycleOption(settings.voiceLangIndex, VOICE_LANG_KEYS.length, -1);
           syncLanguageUi();
         });
       }
@@ -604,7 +664,7 @@
       if (voiceLangNext) {
         voiceLangNext.addEventListener('click', () => {
           playSfx(sfxClickAudio);
-          settings.voiceLangIndex = cycleOption(settings.voiceLangIndex, VOICE_LANG_OPTIONS.length, 1);
+          settings.voiceLangIndex = cycleOption(settings.voiceLangIndex, VOICE_LANG_KEYS.length, 1);
           syncLanguageUi();
         });
       }
@@ -612,7 +672,7 @@
       if (textLangPrev) {
         textLangPrev.addEventListener('click', () => {
           playSfx(sfxClickAudio);
-          settings.textLangIndex = cycleOption(settings.textLangIndex, TEXT_LANG_OPTIONS.length, -1);
+          settings.textLangIndex = cycleOption(settings.textLangIndex, TEXT_LANG_KEYS.length, -1);
           syncLanguageUi();
         });
       }
@@ -620,7 +680,7 @@
       if (textLangNext) {
         textLangNext.addEventListener('click', () => {
           playSfx(sfxClickAudio);
-          settings.textLangIndex = cycleOption(settings.textLangIndex, TEXT_LANG_OPTIONS.length, 1);
+          settings.textLangIndex = cycleOption(settings.textLangIndex, TEXT_LANG_KEYS.length, 1);
           syncLanguageUi();
         });
       }
@@ -642,7 +702,7 @@
           syncAllUi();
           seekAndPlayContinuedBgm();
           persistSettings();
-          showStatusMessage('Default restored.');
+          showStatusMessage(t('status_reset'));
         });
       }
 
@@ -650,7 +710,7 @@
         saveSettingsBtn.addEventListener('click', () => {
           playSfx(sfxClickAudio);
           persistSettings();
-          showStatusMessage('Settings saved.');
+          showStatusMessage(t('status_saved'));
         });
       }
 
@@ -660,6 +720,9 @@
         });
       });
 
+      // =========================================
+      // 頁面揭開、音效解鎖與返回跳轉
+      // =========================================
       function unlockContinuedBgm() {
         if (!settings.bgmMuted && settings.bgmVolume > 0 && bgmAudio && bgmAudio.paused) {
           seekAndPlayContinuedBgm();
@@ -714,6 +777,7 @@
         });
       }
 
+      // 游標狀態切換輔助函式
       window.setCursorState = function (state) {
         document.body.classList.remove('is-loading', 'is-dragging');
         if (state === 'loading') document.body.classList.add('is-loading');
