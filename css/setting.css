@@ -2,16 +2,26 @@
    Senyu ENT Clinic - Settings Page Layout
    ========================================= */
 
+/* 讓背景圖完整顯示不被放大裁切，並補上與木桌相近的底色 */
+.opening-stage {
+  background: #7b5e43;
+}
+
+.opening-bg {
+  object-fit: contain;
+}
+
+/* 雙頁設定面板：往上展開、拉開左右距離並避開左頁藥罐與便條紙 */
 .settings-book {
   position: relative;
   z-index: 2;
-  width: min(84vw, 1080px);
-  height: min(74vh, 640px);
+  width: min(76vw, 1060px);
+  height: min(74vh, 660px);
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: clamp(28px, 6vw, 92px);
-  align-content: center;
-  padding: clamp(24px, 4vh, 52px) clamp(28px, 5vw, 76px);
+  gap: clamp(52px, 7.5vw, 112px);
+  align-content: start;
+  padding: clamp(54px, 9.5vh, 96px) clamp(24px, 3.5vw, 52px) 0;
   color: var(--ink-brown, #483526);
 }
 
@@ -19,60 +29,65 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  gap: clamp(18px, 2.8vh, 28px);
-  padding: 10px 8px;
+  gap: clamp(28px, 4.5vh, 46px);
+  padding: 6px 10px;
+}
+
+/* 左頁稍微往右避開左上藥罐與左側便條紙 */
+.settings-page-left {
+  padding-left: clamp(28px, 4vw, 56px);
 }
 
 .settings-heading {
-  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  font-size: clamp(1.65rem, 2.5vw, 2.2rem);
   font-weight: 800;
   letter-spacing: 0.04em;
   color: #463324;
-  border-bottom: 1.5px solid rgba(92, 68, 44, 0.25);
-  padding-bottom: 6px;
+  border-bottom: 2px solid rgba(92, 68, 44, 0.28);
+  padding-bottom: 8px;
 }
 
 .setting-item {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
 }
 
 .setting-header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
 }
 
 .setting-label {
-  font-size: clamp(0.98rem, 1.45vw, 1.2rem);
+  font-size: clamp(1.12rem, 1.55vw, 1.4rem);
   font-weight: 700;
   color: var(--ink-brown, #483526);
 }
 
 .setting-value {
-  font-size: clamp(0.9rem, 1.3vw, 1.08rem);
+  font-size: clamp(1.08rem, 1.45vw, 1.32rem);
   font-weight: 800;
   color: #6f5138;
-  min-width: 44px;
+  min-width: 52px;
   text-align: right;
 }
 
 /* =========================================
-   靜音／喇叭按鈕與滑桿列
+   靜音／喇叭按鈕與滑桿列（放大更好操作）
    ========================================= */
 .slider-row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
 }
 
 .icon-img-btn,
 .arrow-img-btn {
   background: transparent;
   border: none;
-  padding: 0;
+  padding: 2px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -82,7 +97,7 @@
 }
 
 .icon-img-btn img {
-  width: clamp(24px, 2.4vw, 30px);
+  width: clamp(34px, 3.2vw, 44px);
   height: auto;
   display: block;
   pointer-events: none;
@@ -110,7 +125,7 @@
 .custom-slider:hover {
   position: relative;
   flex: 1;
-  height: 36px;
+  height: 48px;
   display: flex;
   align-items: center;
   touch-action: none;
@@ -123,7 +138,7 @@
   left: 0;
   right: 0;
   width: 100%;
-  height: 18px;
+  height: 26px;
   object-fit: fill;
   pointer-events: none;
   user-select: none;
@@ -133,7 +148,7 @@
 .slider-track-line {
   position: relative;
   width: 100%;
-  height: 6px;
+  height: 8px;
   border-radius: 999px;
   background: rgba(92, 68, 44, 0.18);
   overflow: hidden;
@@ -151,13 +166,13 @@
 .slider-knob-img {
   position: absolute;
   top: 50%;
-  width: clamp(28px, 2.6vw, 34px);
+  width: clamp(38px, 3.4vw, 48px);
   height: auto;
   transform: translate(-50%, -50%);
   pointer-events: none;
   user-select: none;
   z-index: 3;
-  filter: drop-shadow(0 2px 4px rgba(72, 53, 38, 0.25));
+  filter: drop-shadow(0 2px 5px rgba(72, 53, 38, 0.28));
   transition: transform 0.14s ease;
 }
 
@@ -168,8 +183,8 @@ body.is-dragging .slider-knob-img {
 .slider-knob-fallback {
   position: absolute;
   top: 50%;
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: #8b6848;
   border: 2px solid var(--card-paper, #faf4e6);
@@ -179,23 +194,23 @@ body.is-dragging .slider-knob-img {
 }
 
 /* =========================================
-   語言左右切換列
+   語言左右切換列（放大箭頭與文字）
    ========================================= */
 .cycle-control {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 20px;
   width: fit-content;
-  min-width: 185px;
-  padding: 6px 12px;
-  border-radius: 14px;
-  background: rgba(250, 244, 230, 0.65);
-  border: 1.5px solid rgba(125, 95, 71, 0.35);
+  min-width: 240px;
+  padding: 10px 18px;
+  border-radius: 16px;
+  background: rgba(250, 244, 230, 0.72);
+  border: 1.5px solid rgba(125, 95, 71, 0.38);
 }
 
 .arrow-img-btn img {
-  width: clamp(22px, 2.1vw, 28px);
+  width: clamp(30px, 2.7vw, 38px);
   height: auto;
   display: block;
   pointer-events: none;
@@ -203,34 +218,34 @@ body.is-dragging .slider-knob-img {
 }
 
 .cycle-value {
-  font-size: clamp(0.98rem, 1.4vw, 1.15rem);
+  font-size: clamp(1.12rem, 1.55vw, 1.38rem);
   font-weight: 800;
   color: #463324;
-  min-width: 72px;
+  min-width: 96px;
   text-align: center;
 }
 
 /* =========================================
-   底部操作列與已儲存提示
+   底部操作列：往上移到書本紙面內
    ========================================= */
 .settings-footer {
   position: absolute;
-  bottom: clamp(20px, 4vh, 42px);
+  bottom: clamp(84px, 14.5vh, 140px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 5;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 22px;
 }
 
 .setting-action-btn {
-  padding: 9px 20px;
+  padding: 11px 24px;
   border-radius: 999px;
   border: 1.5px solid var(--border-wood, #7d5f47);
   font-family: "Trebuchet MS", "Segoe UI", sans-serif;
-  font-size: 0.95rem;
+  font-size: clamp(0.98rem, 1.25vw, 1.12rem);
   font-weight: 700;
   color: var(--ink-brown, #483526);
   box-shadow: 0 4px 12px rgba(72, 53, 38, 0.16);
@@ -271,12 +286,11 @@ body.is-dragging .slider-knob-img {
   align-items: center;
 }
 
-/* 絕對定位在 Save 按鈕右側，文字出現時不推擠按鈕位置 */
 .save-status-text {
   position: absolute;
-  left: calc(100% + 12px);
+  left: calc(100% + 14px);
   white-space: nowrap;
-  font-size: 0.95rem;
+  font-size: clamp(0.98rem, 1.2vw, 1.08rem);
   font-weight: 800;
   color: #4a5d3e;
   opacity: 0;
@@ -292,7 +306,7 @@ body.is-dragging .slider-knob-img {
 
 .fallback-glyph {
   font-weight: 800;
-  font-size: 1rem;
+  font-size: 1.15rem;
   color: var(--ink-brown, #483526);
   padding: 0 4px;
 }
@@ -307,15 +321,19 @@ body.is-dragging .slider-knob-img {
     max-height: 76vh;
     overflow-y: auto;
     grid-template-columns: 1fr;
-    gap: 20px;
-    padding: 20px;
-    background: rgba(250, 244, 230, 0.85);
+    gap: 24px;
+    padding: 24px;
+    background: rgba(250, 244, 230, 0.88);
     border-radius: 18px;
   }
 
+  .settings-page-left {
+    padding-left: 10px;
+  }
+
   .settings-footer {
-    bottom: 14px;
-    gap: 10px;
+    bottom: 18px;
+    gap: 12px;
   }
 
   .save-status-text {
