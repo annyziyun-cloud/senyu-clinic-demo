@@ -12,7 +12,7 @@
   grid-template-columns: 1fr 1fr;
   gap: clamp(56px, 8vw, 120px);
   align-content: start;
-  padding: clamp(54px, 9.5vh, 96px) clamp(24px, 3.5vw, 52px) 0;
+  padding: clamp(50px, 8.8vh, 88px) clamp(24px, 3.5vw, 52px) 0;
   color: var(--ink-brown, #483526);
 }
 
@@ -20,7 +20,7 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  gap: clamp(28px, 4.5vh, 46px);
+  gap: clamp(26px, 4.2vh, 42px);
   padding: 6px 10px;
 }
 
@@ -223,7 +223,7 @@ body.is-dragging .slider-knob-img {
 }
 
 /* =========================================
-   左右頁下方獨立操作按鈕（放大＋分區擺放）
+   左右頁下方獨立操作按鈕（再往上提＋分區擺放）
    ========================================= */
 .settings-footer {
   position: static;
@@ -232,7 +232,7 @@ body.is-dragging .slider-knob-img {
 
 .setting-action-btn {
   position: absolute;
-  bottom: clamp(106px, 22vh, 178px);
+  bottom: clamp(142px, 24.5vh, 236px);
   padding: 14px 30px;
   border-radius: 999px;
   border: 1.5px solid var(--border-wood, #7d5f47);
@@ -281,10 +281,10 @@ body.is-dragging .slider-knob-img {
   background: var(--btn-cancel-hover, #d3e2c3);
 }
 
-/* 顯示在 Save Settings 右側或上方，避開針筒 */
+/* 顯示在 Save Settings 上方，避免壓到針筒 */
 .save-status-text {
   position: absolute;
-  bottom: calc(clamp(106px, 18.5vh, 178px) + 56px);
+  bottom: calc(clamp(142px, 24.5vh, 236px) + 56px);
   left: clamp(54%, 57.5vw, 61%);
   white-space: nowrap;
   font-size: clamp(1rem, 1.25vw, 1.15rem);
