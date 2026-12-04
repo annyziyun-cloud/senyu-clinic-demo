@@ -327,6 +327,39 @@ body.is-dragging *,
 }
 
 /* =========================================
+   主選單按鈕中文小副標（英文模式自動隱藏）
+   ========================================= */
+.menu-img-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.menu-sub-label {
+  font-size: clamp(0.78rem, 1.05vw, 0.94rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #5c4636;
+  opacity: 0.85;
+  text-shadow: 0 1px 4px rgba(250, 244, 230, 0.95);
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.18s ease, color 0.18s ease;
+}
+
+/* 英文模式內容為空時完全隱藏，不影響原本按鈕間距 */
+.menu-sub-label:empty {
+  display: none;
+}
+
+.menu-img-btn:hover .menu-sub-label,
+.menu-img-btn:focus-visible .menu-sub-label {
+  opacity: 1;
+  color: #463324;
+}
+
+/* =========================================
    7. 響應式適配與減少動態偏好
    ========================================= */
 @media (max-width: 768px) {
