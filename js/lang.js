@@ -139,7 +139,15 @@
   // 取得翻譯文字，並自動代入 {變數}
   function t(key, params = {}, langOverride = null) {
     const lang = langOverride && DICTIONARY[langOverride] ? langOverride : getLang();
-    let text = (DICTIONARY[lang] && DICTIONARY[lang][key]) || DICTIONARY.en[key] || key;
+    let text;
+
+    if (DICTIONARY[lang] && Object.prototype.hasOwnProperty.call(DICTIONARY[lang], key)) {
+      text = DICTIONARY[lang][key];
+    } else if (Object.prototype.hasOwnProperty.call(DICTIONARY.en, key)) {
+      text = DICTIONARY.en[key];
+    } else {
+      text = key;
+    }
 
     Object.keys(params).forEach((paramKey) => {
       text = text.replace(new RegExp(`\\{${paramKey}\\}`, 'g'), String(params[paramKey]));
