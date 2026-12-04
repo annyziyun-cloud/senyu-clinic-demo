@@ -3,39 +3,557 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Clinic - Settings</title>
+  <title>Senyu ENT Clinic - Settings</title>
   <link rel="stylesheet" href="css/opening.css">
+  <link rel="stylesheet" href="css/setting.css">
 </head>
 <body>
+  <!-- 暖米色淡入淡出轉場遮罩 -->
   <div id="pageVeil" class="page-transition-veil" aria-hidden="true"></div>
 
   <main class="opening-stage">
+    <!-- 攤開的手繪病歷冊／草稿本背景 -->
     <img
-      src="assets/images/bg-settings.png"
-      alt="Settings Background"
+      src="assets/images/bg-settings.jpg"
+      alt="Senyu ENT Clinic Settings Notebook Background"
       class="opening-bg"
       onerror="this.style.display='none'"
     >
-    <button type="button" id="backBtn" class="bgm-toggle-btn">← Back</button>
+
+    <!-- 返回開場畫面 -->
+    <button
+      type="button"
+      id="backBtn"
+      class="bgm-toggle-btn"
+      aria-label="Back to Start Screen"
+    >
+      ← Back
+    </button>
+
+    <!-- 雙頁設定面板 -->
+    <section class="settings-book" aria-label="Game Settings">
+      <!-- 左頁：Audio -->
+      <div class="settings-page settings-page-left">
+        <h1 class="settings-heading">Audio</h1>
+
+        <!-- Music / BGM Volume -->
+        <div class="setting-item" data-setting="bgm">
+          <div class="setting-header">
+            <label for="bgmSliderInput" class="setting-label">Music / BGM Volume</label>
+            <span id="bgmValueText" class="setting-value">35%</span>
+          </div>
+          <div class="slider-row">
+            <button
+              type="button"
+              id="bgmMuteBtn"
+              class="icon-img-btn"
+              aria-label="Toggle BGM Mute"
+              aria-pressed="false"
+            >
+              <img
+                id="bgmMuteImg"
+                src="assets/images/icon-volume-on.png"
+                alt="BGM Volume"
+                onerror="handleIconFallback(this, '♪')"
+              >
+            </button>
+
+            <div
+              id="bgmSliderTrackWrap"
+              class="custom-slider"
+              role="slider"
+              tabindex="0"
+              aria-label="Music / BGM Volume"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="35"
+              data-target="bgm"
+            >
+              <img
+                src="assets/images/slider-track.png"
+                alt=""
+                class="slider-track-img"
+                onerror="this.style.display='none'"
+              >
+              <div class="slider-track-line">
+                <div id="bgmFillBar" class="slider-fill-line" style="width: 35%;"></div>
+              </div>
+              <img
+                id="bgmKnobImg"
+                src="assets/images/slider-knob.png"
+                alt=""
+                class="slider-knob-img"
+                style="left: 35%;"
+                onerror="handleKnobFallback(this)"
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- Voiceover / Narration Volume -->
+        <div class="setting-item" data-setting="voice">
+          <div class="setting-header">
+            <label for="voiceSliderInput" class="setting-label">Voiceover / Narration Volume</label>
+            <span id="voiceValueText" class="setting-value">80%</span>
+          </div>
+          <div class="slider-row">
+            <button
+              type="button"
+              id="voiceMuteBtn"
+              class="icon-img-btn"
+              aria-label="Toggle Voiceover Mute"
+              aria-pressed="false"
+            >
+              <img
+                id="voiceMuteImg"
+                src="assets/images/icon-volume-on.png"
+                alt="Voiceover Volume"
+                onerror="handleIconFallback(this, '♪')"
+              >
+            </button>
+
+            <div
+              id="voiceSliderTrackWrap"
+              class="custom-slider"
+              role="slider"
+              tabindex="0"
+              aria-label="Voiceover / Narration Volume"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="80"
+              data-target="voice"
+            >
+              <img
+                src="assets/images/slider-track.png"
+                alt=""
+                class="slider-track-img"
+                onerror="this.style.display='none'"
+              >
+              <div class="slider-track-line">
+                <div id="voiceFillBar" class="slider-fill-line" style="width: 80%;"></div>
+              </div>
+              <img
+                id="voiceKnobImg"
+                src="assets/images/slider-knob.png"
+                alt=""
+                class="slider-knob-img"
+                style="left: 80%;"
+                onerror="handleKnobFallback(this)"
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右頁：Language -->
+      <div class="settings-page settings-page-right">
+        <h2 class="settings-heading">Language</h2>
+
+        <!-- Voiceover / Narration Language -->
+        <div class="setting-item">
+          <div class="setting-header">
+            <span class="setting-label">Voiceover / Narration</span>
+          </div>
+          <div class="cycle-control">
+            <button
+              type="button"
+              id="voiceLangPrev"
+              class="arrow-img-btn"
+              aria-label="Previous Voiceover Language"
+            >
+              <img
+                src="assets/images/arrow-prev.png"
+                alt="Previous"
+                onerror="handleIconFallback(this, '<')"
+              >
+            </button>
+            <span id="voiceLangValue" class="cycle-value">English</span>
+            <button
+              type="button"
+              id="voiceLangNext"
+              class="arrow-img-btn"
+              aria-label="Next Voiceover Language"
+            >
+              <img
+                src="assets/images/arrow-next.png"
+                alt="Next"
+                onerror="handleIconFallback(this, '>')"
+              >
+            </button>
+          </div>
+        </div>
+
+        <!-- Text / Subtitle Language -->
+        <div class="setting-item">
+          <div class="setting-header">
+            <span class="setting-label">Text / Subtitle</span>
+          </div>
+          <div class="cycle-control">
+            <button
+              type="button"
+              id="textLangPrev"
+              class="arrow-img-btn"
+              aria-label="Previous Text Language"
+            >
+              <img
+                src="assets/images/arrow-prev.png"
+                alt="Previous"
+                onerror="handleIconFallback(this, '<')"
+              >
+            </button>
+            <span id="textLangValue" class="cycle-value">English</span>
+            <button
+              type="button"
+              id="textLangNext"
+              class="arrow-img-btn"
+              aria-label="Next Text Language"
+            >
+              <img
+                src="assets/images/arrow-next.png"
+                alt="Next"
+                onerror="handleIconFallback(this, '>')"
+              >
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 底部操作列 -->
+    <footer class="settings-footer" aria-label="Settings Actions">
+      <button type="button" id="resetSettingsBtn" class="setting-action-btn setting-btn-reset">
+        Reset to Default
+      </button>
+
+      <div class="save-action-group">
+        <button type="button" id="saveSettingsBtn" class="setting-action-btn setting-btn-save">
+          Save Settings
+        </button>
+        <span id="saveStatusText" class="save-status-text" aria-live="polite"></span>
+      </div>
+    </footer>
   </main>
 
+  <audio id="openingBgm" src="assets/audio/bgm-opening.mp3" loop preload="auto"></audio>
+  <audio id="sfxHover" src="assets/audio/sfx-hover.mp3" preload="auto"></audio>
+  <audio id="sfxClick" src="assets/audio/sfx-click.mp3" preload="auto"></audio>
+
   <script>
+    const STORAGE_KEY = 'senyu_clinic_settings_v1';
+    const TRANSITION_MS = 460;
+    const SFX_VOLUME = 0.45;
+
+    const DEFAULT_SETTINGS = {
+      bgmVolume: 35,
+      bgmMuted: false,
+      voiceVolume: 80,
+      voiceMuted: false,
+      voiceLangIndex: 0,
+      textLangIndex: 0
+    };
+
+    const VOICE_LANG_OPTIONS = ['English', '中文', 'Off'];
+    const TEXT_LANG_OPTIONS = ['English', '中文'];
+
+    let settings = loadSettings();
+    let isLeaving = false;
+    let statusTimer = null;
+
     const pageVeil = document.getElementById('pageVeil');
     const backBtn = document.getElementById('backBtn');
+    const bgmAudio = document.getElementById('openingBgm');
+    const sfxHoverAudio = document.getElementById('sfxHover');
+    const sfxClickAudio = document.getElementById('sfxClick');
 
-    window.addEventListener('DOMContentLoaded', () => {
-      requestAnimationFrame(() => {
-        pageVeil.classList.add('is-revealed');
+    const bgmValueText = document.getElementById('bgmValueText');
+    const voiceValueText = document.getElementById('voiceValueText');
+    const bgmFillBar = document.getElementById('bgmFillBar');
+    const voiceFillBar = document.getElementById('voiceFillBar');
+    const bgmKnobImg = document.getElementById('bgmKnobImg');
+    const voiceKnobImg = document.getElementById('voiceKnobImg');
+    const bgmMuteBtn = document.getElementById('bgmMuteBtn');
+    const voiceMuteBtn = document.getElementById('voiceMuteBtn');
+    const bgmMuteImg = document.getElementById('bgmMuteImg');
+    const voiceMuteImg = document.getElementById('voiceMuteImg');
+    const bgmSliderEl = document.getElementById('bgmSliderTrackWrap');
+    const voiceSliderEl = document.getElementById('voiceSliderTrackWrap');
+
+    const voiceLangValue = document.getElementById('voiceLangValue');
+    const textLangValue = document.getElementById('textLangValue');
+    const resetSettingsBtn = document.getElementById('resetSettingsBtn');
+    const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+    const saveStatusText = document.getElementById('saveStatusText');
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_SETTINGS };
+        return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+      } catch (err) {
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    function persistSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+      } catch (err) {
+        // 忽略儲存空間受限錯誤
+      }
+    }
+
+    function playSfx(audioEl) {
+      if (!audioEl) return;
+      try {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+        audioEl.volume = SFX_VOLUME;
+        const p = audioEl.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (err) {}
+    }
+
+    function applyBgmAudioState() {
+      const effectiveVol = settings.bgmMuted ? 0 : settings.bgmVolume / 100;
+      bgmAudio.volume = effectiveVol;
+      if (settings.bgmMuted || effectiveVol === 0) {
+        bgmAudio.pause();
+      } else if (bgmAudio.paused) {
+        bgmAudio.play().catch(() => {});
+      }
+    }
+
+    function syncSliderUi(type) {
+      const isBgm = type === 'bgm';
+      const vol = isBgm ? settings.bgmVolume : settings.voiceVolume;
+      const muted = isBgm ? settings.bgmMuted : settings.voiceMuted;
+      const clamped = Math.max(0, Math.min(100, Math.round(vol)));
+
+      const valueEl = isBgm ? bgmValueText : voiceValueText;
+      const fillEl = isBgm ? bgmFillBar : voiceFillBar;
+      const knobEl = isBgm ? bgmKnobImg : voiceKnobImg;
+      const muteBtn = isBgm ? bgmMuteBtn : voiceMuteBtn;
+      const muteImg = isBgm ? bgmMuteImg : voiceMuteImg;
+      const sliderEl = isBgm ? bgmSliderEl : voiceSliderEl;
+
+      const isEffectivelyMuted = muted || clamped === 0;
+      valueEl.textContent = isEffectivelyMuted ? '0%' : `${clamped}%`;
+      fillEl.style.width = `${isEffectivelyMuted ? 0 : clamped}%`;
+      knobEl.style.left = `${isEffectivelyMuted ? 0 : clamped}%`;
+
+      sliderEl.setAttribute('aria-valuenow', String(isEffectivelyMuted ? 0 : clamped));
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.classList.toggle('is-muted', isEffectivelyMuted);
+
+      if (muteImg) {
+        muteImg.src = isEffectivelyMuted
+          ? 'assets/images/icon-volume-mute.png'
+          : 'assets/images/icon-volume-on.png';
+      }
+
+      if (isBgm) {
+        applyBgmAudioState();
+      }
+    }
+
+    function syncLanguageUi() {
+      voiceLangValue.textContent = VOICE_LANG_OPTIONS[settings.voiceLangIndex] || VOICE_LANG_OPTIONS[0];
+      textLangValue.textContent = TEXT_LANG_OPTIONS[settings.textLangIndex] || TEXT_LANG_OPTIONS[0];
+    }
+
+    function syncAllUi() {
+      syncSliderUi('bgm');
+      syncSliderUi('voice');
+      syncLanguageUi();
+    }
+
+    function bindSliderDrag(sliderEl, type) {
+      let dragging = false;
+
+      function updateFromClientX(clientX) {
+        const rect = sliderEl.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const ratio = (clientX - rect.left) / rect.width;
+        const percent = Math.round(Math.max(0, Math.min(1, ratio)) * 100);
+
+        if (type === 'bgm') {
+          settings.bgmVolume = percent;
+          if (percent > 0) settings.bgmMuted = false;
+        } else {
+          settings.voiceVolume = percent;
+          if (percent > 0) settings.voiceMuted = false;
+        }
+        syncSliderUi(type);
+      }
+
+      sliderEl.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        sliderEl.setPointerCapture(e.pointerId);
+        document.body.classList.add('is-dragging');
+        updateFromClientX(e.clientX);
+      });
+
+      sliderEl.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        updateFromClientX(e.clientX);
+      });
+
+      function stopDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+        document.body.classList.remove('is-dragging');
+        if (e && sliderEl.hasPointerCapture(e.pointerId)) {
+          sliderEl.releasePointerCapture(e.pointerId);
+        }
+      }
+
+      sliderEl.addEventListener('pointerup', stopDrag);
+      sliderEl.addEventListener('pointercancel', stopDrag);
+
+      sliderEl.addEventListener('keydown', (e) => {
+        const current = type === 'bgm' ? settings.bgmVolume : settings.voiceVolume;
+        let next = null;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = Math.min(100, current + 5);
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = Math.max(0, current - 5);
+        if (next === null) return;
+        e.preventDefault();
+        if (type === 'bgm') {
+          settings.bgmVolume = next;
+          if (next > 0) settings.bgmMuted = false;
+        } else {
+          settings.voiceVolume = next;
+          if (next > 0) settings.voiceMuted = false;
+        }
+        syncSliderUi(type);
+      });
+    }
+
+    bindSliderDrag(bgmSliderEl, 'bgm');
+    bindSliderDrag(voiceSliderEl, 'voice');
+
+    bgmMuteBtn.addEventListener('click', () => {
+      playSfx(sfxClickAudio);
+      settings.bgmMuted = !settings.bgmMuted;
+      if (!settings.bgmMuted && settings.bgmVolume === 0) settings.bgmVolume = 35;
+      syncSliderUi('bgm');
+    });
+
+    voiceMuteBtn.addEventListener('click', () => {
+      playSfx(sfxClickAudio);
+      settings.voiceMuted = !settings.voiceMuted;
+      if (!settings.voiceMuted && settings.voiceVolume === 0) settings.voiceVolume = 80;
+      syncSliderUi('voice');
+    });
+
+    function cycleOption(currentIndex, total, delta) {
+      return (currentIndex + delta + total) % total;
+    }
+
+    document.getElementById('voiceLangPrev').addEventListener('click', () => {
+      playSfx(sfxClickAudio);
+      settings.voiceLangIndex = cycleOption(settings.voiceLangIndex, VOICE_LANG_OPTIONS.length, -1);
+      syncLanguageUi();
+    });
+
+    document.getElementById('voiceLangNext').addEventListener('click', () => {
+      playSfx(sfxClickAudio);
+      settings.voiceLangIndex = cycleOption(settings.voiceLangIndex, VOICE_LANG_OPTIONS.length, 1);
+      syncLanguageUi();
+    });
+
+    document.getElementById('textLangPrev').addEventListener('click', () => {
+      playSfx(sfxClickAudio);
+      settings.textLangIndex = cycleOption(settings.textLangIndex, TEXT_LANG_OPTIONS.length, -1);
+      syncLanguageUi();
+    });
+
+    document.getElementById('textLangNext').addEventListener('click', () => {
+      playSfx(sfxClickAudio);
+      settings.textLangIndex = cycleOption(settings.textLangIndex, TEXT_LANG_OPTIONS.length, 1);
+      syncLanguageUi();
+    });
+
+    function showStatusMessage(message) {
+      saveStatusText.textContent = message;
+      saveStatusText.classList.add('is-visible');
+      if (statusTimer) clearTimeout(statusTimer);
+      statusTimer = setTimeout(() => {
+        saveStatusText.classList.remove('is-visible');
+      }, 2400);
+    }
+
+    resetSettingsBtn.addEventListener('click', () => {
+      playSfx(sfxClickAudio);
+      settings = { ...DEFAULT_SETTINGS };
+      syncAllUi();
+      persistSettings();
+      showStatusMessage('Default restored.');
+    });
+
+    saveSettingsBtn.addEventListener('click', () => {
+      playSfx(sfxClickAudio);
+      persistSettings();
+      showStatusMessage('Settings saved.');
+    });
+
+    // 音效綁定
+    document.querySelectorAll('button, [role="slider"]').forEach((el) => {
+      el.addEventListener('pointerenter', () => {
+        playSfx(sfxHoverAudio);
       });
     });
 
+    // 頁面揭開與返回跳轉
+    function revealPage() {
+      isLeaving = false;
+      backBtn.disabled = false;
+      syncAllUi();
+      requestAnimationFrame(() => {
+        pageVeil.classList.remove('is-leaving');
+        pageVeil.classList.add('is-revealed');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', revealPage);
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) revealPage();
+    });
+
     backBtn.addEventListener('click', () => {
+      if (isLeaving) return;
+      isLeaving = true;
+      backBtn.disabled = true;
+      playSfx(sfxClickAudio);
+      persistSettings();
+
       pageVeil.classList.remove('is-revealed');
       pageVeil.classList.add('is-leaving');
       setTimeout(() => {
         window.location.href = 'opening.html';
-      }, 460);
+      }, TRANSITION_MS);
     });
+
+    window.setCursorState = function (state) {
+      document.body.classList.remove('is-loading', 'is-dragging');
+      if (state === 'loading') document.body.classList.add('is-loading');
+      else if (state === 'dragging') document.body.classList.add('is-dragging');
+    };
+
+    function handleIconFallback(imgEl, text) {
+      const parent = imgEl.parentElement;
+      imgEl.remove();
+      const span = document.createElement('span');
+      span.className = 'fallback-glyph';
+      span.textContent = text;
+      parent.appendChild(span);
+    }
+
+    function handleKnobFallback(imgEl) {
+      const div = document.createElement('div');
+      div.className = 'slider-knob-fallback';
+      div.style.left = imgEl.style.left || '50%';
+      imgEl.replaceWith(div);
+    }
   </script>
 </body>
 </html>
