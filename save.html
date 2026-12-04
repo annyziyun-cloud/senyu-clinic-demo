@@ -120,11 +120,11 @@
 
       // 五個印章在月曆上的座標（對齊 2、9、16、23、30 號格子）
       const CALENDAR_DAYS = [
-        { day: 2,  left: '49.0%', top: '38.5%' },
-        { day: 9,  left: '51.7%', top: '47.5%' },
-        { day: 16, left: '54.4%', top: '56.5%' },
-        { day: 23, left: '57.2%', top: '66.0%' },
-        { day: 30, left: '60.0%', top: '75.5%' }
+        { day: 2,  left: '57.0%', top: '38.5%' },
+        { day: 9,  left: '59.7%', top: '47.5%' },
+        { day: 16, left: '62.4%', top: '56.5%' },
+        { day: 23, left: '65.2%', top: '66.0%' },
+        { day: 30, left: '68.0%', top: '75.5%' }
       ];
 
       // 首次開啟時的測試假資料（最多 5 筆）
@@ -464,8 +464,8 @@
         selectedDay = day;
         const slotNum = getDisplaySlotNumber(saveItem, saveIndex);
 
-        if (saveDetailDateBadge) saveDetailDateBadge.textContent = `Day ${saveItem.day}`;
-        if (saveDetailTitle) saveDetailTitle.textContent = `Save ${slotNum} - Director ${saveItem.directorName}`;
+        if (saveDetailDateBadge) saveDetailDateBadge.textContent = `Save ${slotNum}`;
+        if (saveDetailTitle) saveDetailTitle.textContent = `${saveItem.directorName} Director`;
         if (saveDetailTime) saveDetailTime.textContent = saveItem.savedAt;
         if (saveDetailLevel) saveDetailLevel.textContent = saveItem.level;
         if (saveDetailProgress) saveDetailProgress.textContent = formatProgressText(saveItem.months, saveItem.runs);
