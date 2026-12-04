@@ -14,7 +14,7 @@
     <!-- 全版面開場底圖 -->
     <img
       src="assets/images/bg-opening.png"
-      alt="Senyu ENT Clinic Start Screen Background"
+      alt="Clinic Start Screen Background"
       class="opening-bg"
       onerror="this.style.display='none'"
     >
@@ -90,10 +90,13 @@
   <audio id="sfxHover" src="assets/audio/sfx-hover.mp3" preload="auto"></audio>
   <audio id="sfxClick" src="assets/audio/sfx-click.mp3" preload="auto"></audio>
 
+  <!-- 引入多語系字典 -->
+  <script src="js/lang.js"></script>
+
   <script>
+    // 選單按鈕圖片載入失敗時的文字備援
     function handleBtnFallback(imgEl, label) {
       if (!imgEl || !imgEl.parentElement) return;
-      const btn = imgEl.parentElement;
       const span = document.createElement('span');
       span.className = 'menu-fallback-text';
       span.textContent = label;
@@ -103,6 +106,9 @@
 
   <script>
     (() => {
+      // =========================================
+      // 常數與狀態變數
+      // =========================================
       const SETTINGS_STORAGE_KEY = 'senyu_clinic_settings_v1';
       const BGM_SESSION_KEY = 'senyu_clinic_bgm_session_v1';
       const DEFAULT_BGM_VOLUME = 0.35;
@@ -124,6 +130,27 @@
       let modalCloseTimer = null;
       let hasAppliedSessionTime = false;
 
+      // =========================================
+      // 多語系輔助函式
+      // =========================================
+      function t(key, params = {}) {
+        if (window.ClinicI18n && typeof window.ClinicI18n.t === 'function') {
+          return window.ClinicI18n.t(key, params);
+        }
+        return key;
+      }
+
+      function applyPageLanguage() {
+        if (window.ClinicI18n && typeof window.ClinicI18n.applyTranslations === 'function') {
+          window.ClinicI18n.applyTranslations();
+        }
+        document.title = t('title_opening');
+        updateBgmUi(Boolean(bgmAudio && !bgmAudio.paused));
+      }
+
+      // =========================================
+      // 音訊偏好與跨頁 BGM 接續
+      // =========================================
       function loadSavedAudioPrefs() {
         let vol = DEFAULT_BGM_VOLUME;
         let muted = false;
@@ -208,6 +235,9 @@
         } catch (err) {}
       }
 
+      // =========================================
+      // 頁面揭開與轉場
+      // =========================================
       function revealPage() {
         isNavigating = false;
         hasAppliedSessionTime = false;
@@ -215,6 +245,7 @@
         if (bgmAudio) {
           bgmAudio.volume = isMuted ? 0 : currentBgmVolume;
         }
+        applyPageLanguage();
         if (pageVeil) {
           requestAnimationFrame(() => {
             pageVeil.classList.remove('is-leaving');
@@ -276,17 +307,20 @@
         }, TRANSITION_MS);
       }
 
+      // =========================================
+      // BGM 控制與狀態文字更新
+      // =========================================
       function updateBgmUi(playing) {
         if (!bgmBtn || !bgmIcon || !bgmLabel) return;
         if (isMuted || currentBgmVolume === 0) {
           bgmBtn.setAttribute('aria-pressed', 'true');
           bgmIcon.textContent = '×';
-          bgmLabel.textContent = 'BGM: OFF';
+          bgmLabel.textContent = t('bgm_off');
           bgmBtn.classList.add('is-muted');
         } else {
           bgmBtn.setAttribute('aria-pressed', 'false');
           bgmIcon.textContent = '♪';
-          bgmLabel.textContent = playing ? 'BGM: ON' : 'BGM: TAP';
+          bgmLabel.textContent = playing ? t('bgm_on') : t('bgm_tap');
           bgmBtn.classList.remove('is-muted');
         }
       }
@@ -374,20 +408,22 @@
         });
       }
 
-      // 共用確認視窗設定（START 與 QUIT 維持既有行為）
+      // =========================================
+      // 共用確認視窗（START 與 QUIT）
+      // =========================================
       const modalConfig = {
         START: {
-          message: 'Ready to start a new game?',
-          confirmLabel: 'Yes, Start',
-          cancelLabel: 'Not Yet',
+          messageKey: 'modal_start_msg',
+          confirmKey: 'modal_start_confirm',
+          cancelKey: 'modal_start_cancel',
           onConfirm: () => {
             navigateWithFade('new.html', { continueBgm: false, fadeAudio: true });
           }
         },
         QUIT: {
-          message: 'Sure you want to quit?',
-          confirmLabel: 'Yes, Quit',
-          cancelLabel: 'Stay',
+          messageKey: 'modal_quit_msg',
+          confirmKey: 'modal_quit_confirm',
+          cancelKey: 'modal_quit_cancel',
           onConfirm: () => {
             if (pageVeil) {
               pageVeil.classList.remove('is-revealed');
@@ -399,8 +435,8 @@
               document.body.innerHTML = `
                 <main style="width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;background:#ebe3d5;color:#4f3d2f;font-family:'Trebuchet MS','Segoe UI',sans-serif;text-align:center;padding:24px;">
                   <div>
-                    <p style="font-size:1.3rem;font-weight:700;margin-bottom:14px;">See you next time at the clinic.</p>
-                    <a href="opening.html" style="display:inline-block;padding:8px 18px;border-radius:999px;background:#faf5ea;color:#4f3d2f;text-decoration:none;border:1.5px solid rgba(91,70,54,0.35);font-weight:700;">Back to Title</a>
+                    <p style="font-size:1.3rem;font-weight:700;margin-bottom:14px;">${t('quit_farewell')}</p>
+                    <a href="opening.html" style="display:inline-block;padding:8px 18px;border-radius:999px;background:#faf5ea;color:#4f3d2f;text-decoration:none;border:1.5px solid rgba(91,70,54,0.35);font-weight:700;">${t('quit_back_title')}</a>
                   </div>
                 </main>
               `;
@@ -424,9 +460,9 @@
         }
 
         pendingModalAction = actionType;
-        if (confirmModalTitle) confirmModalTitle.textContent = config.message;
-        if (confirmActionBtn) confirmActionBtn.textContent = config.confirmLabel;
-        if (cancelModalBtn) cancelModalBtn.textContent = config.cancelLabel;
+        if (confirmModalTitle) confirmModalTitle.textContent = t(config.messageKey);
+        if (confirmActionBtn) confirmActionBtn.textContent = t(config.confirmKey);
+        if (cancelModalBtn) cancelModalBtn.textContent = t(config.cancelKey);
 
         confirmModalBackdrop.hidden = false;
         requestAnimationFrame(() => {
@@ -487,7 +523,9 @@
         }
       });
 
-      // 選單按鈕邏輯：SETTINGS 與 SAVES 延續 BGM，START 與 QUIT 走確認視窗
+      // =========================================
+      // 選單按鈕事件綁定
+      // =========================================
       const continuedRoutes = {
         SETTINGS: 'setting.html',
         SAVES: 'save.html'
@@ -514,6 +552,7 @@
         });
       });
 
+      // 游標狀態切換輔助函式
       window.setCursorState = function (state) {
         document.body.classList.remove('is-loading', 'is-dragging');
         if (state === 'loading') {
