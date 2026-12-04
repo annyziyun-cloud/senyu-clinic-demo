@@ -232,7 +232,7 @@ body.is-dragging .slider-knob-img {
 
 .setting-action-btn {
   position: absolute;
-  bottom: clamp(106px, 18.5vh, 178px);
+  bottom: clamp(106px, 22vh, 178px);
   padding: 14px 30px;
   border-radius: 999px;
   border: 1.5px solid var(--border-wood, #7d5f47);
