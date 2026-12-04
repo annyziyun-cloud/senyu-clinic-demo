@@ -85,15 +85,20 @@
     </div>
   </main>
 
-  <!-- 開場背景音樂播放器（自動循環） -->
+  <!-- 開場背景音樂與機關音效播放器 -->
   <audio id="openingBgm" src="assets/audio/bgm-opening.mp3" loop preload="auto"></audio>
+  <audio id="sfxHover" src="assets/audio/sfx-hover.mp3" preload="auto"></audio>
+  <audio id="sfxClick" src="assets/audio/sfx-click.mp3" preload="auto"></audio>
 
   <script>
     const BGM_VOLUME = 0.35;
+    const SFX_VOLUME = 0.45;
     const TRANSITION_MS = 460;
 
     const pageVeil = document.getElementById('pageVeil');
     const bgmAudio = document.getElementById('openingBgm');
+    const sfxHoverAudio = document.getElementById('sfxHover');
+    const sfxClickAudio = document.getElementById('sfxClick');
     const bgmBtn = document.getElementById('bgmToggleBtn');
     const bgmIcon = document.getElementById('bgmIcon');
     const bgmLabel = document.getElementById('bgmLabel');
@@ -104,6 +109,24 @@
     let modalCloseTimer = null;
 
     bgmAudio.volume = BGM_VOLUME;
+    sfxHoverAudio.volume = SFX_VOLUME;
+    sfxClickAudio.volume = SFX_VOLUME;
+
+    // 播放短音效輔助函式
+    function playSfx(audioEl) {
+      if (!audioEl) return;
+      try {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+        audioEl.volume = SFX_VOLUME;
+        const promise = audioEl.play();
+        if (promise && typeof promise.catch === 'function') {
+          promise.catch(() => {});
+        }
+      } catch (err) {
+        // 忽略尚未互動時的自動播放限制
+      }
+    }
 
     function revealPage() {
       isNavigating = false;
@@ -184,8 +207,13 @@
     document.addEventListener('pointerdown', unlockBgmOnFirstInteraction);
     document.addEventListener('keydown', unlockBgmOnFirstInteraction);
 
+    bgmBtn.addEventListener('pointerenter', () => {
+      playSfx(sfxHoverAudio);
+    });
+
     bgmBtn.addEventListener('click', (event) => {
       event.stopPropagation();
+      playSfx(sfxClickAudio);
       isMuted = !isMuted;
       if (isMuted) {
         bgmAudio.pause();
@@ -263,7 +291,14 @@
       }, 260);
     }
 
+    [confirmActionBtn, cancelModalBtn].forEach((btn) => {
+      btn.addEventListener('pointerenter', () => {
+        playSfx(sfxHoverAudio);
+      });
+    });
+
     confirmActionBtn.addEventListener('click', () => {
+      playSfx(sfxClickAudio);
       const actionType = pendingModalAction;
       const config = actionType ? modalConfig[actionType] : null;
       closeConfirmModal();
@@ -272,28 +307,38 @@
       }
     });
 
-    cancelModalBtn.addEventListener('click', closeConfirmModal);
+    cancelModalBtn.addEventListener('click', () => {
+      playSfx(sfxClickAudio);
+      closeConfirmModal();
+    });
 
     confirmModalBackdrop.addEventListener('click', (event) => {
       if (event.target === confirmModalBackdrop) {
+        playSfx(sfxClickAudio);
         closeConfirmModal();
       }
     });
 
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && !confirmModalBackdrop.hidden) {
+        playSfx(sfxClickAudio);
         closeConfirmModal();
       }
     });
 
-    // 選單按鈕邏輯
+    // 選單按鈕邏輯（移入機關聲 + 點選機關聲）
     const directRoutes = {
       SETTINGS: 'setting.html',
       SAVES: 'save.html'
     };
 
     document.querySelectorAll('.menu-img-btn').forEach((btn) => {
+      btn.addEventListener('pointerenter', () => {
+        playSfx(sfxHoverAudio);
+      });
+
       btn.addEventListener('click', () => {
+        playSfx(sfxClickAudio);
         const action = btn.dataset.menu;
         if (action === 'START' || action === 'QUIT') {
           openConfirmModal(action);
